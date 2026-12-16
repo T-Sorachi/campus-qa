@@ -1,0 +1,16 @@
+# Node.js
+node_modules/
+
+# 環境変数・接続情報
+.env
+.env.*
+!.env.example
+
+# Prisma
+/generated/prisma
+
+# Mac
+.DS_Store
+
+# ログファイル
+*.log

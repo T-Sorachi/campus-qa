@@ -1,0 +1,84 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>エラー | Campus Q&A</title>
+  <link rel="stylesheet" href="/stylesheets/style.css">
+</head>
+
+<body>
+
+  <header class="header">
+    <div class="header-inner">
+
+      <a href="/" class="brand">
+        <span class="brand-logo">Q.</span>
+        <span class="brand-text">
+          <strong>Campus Q&A</strong>
+          <small>学びを、ひとりにしない。</small>
+        </span>
+      </a>
+
+      <a href="/" class="btn btn-outline">
+        質問一覧
+      </a>
+
+    </div>
+  </header>
+
+  <main class="container narrow">
+
+    <section class="panel error-panel">
+
+      <p class="eyebrow">SOMETHING WENT WRONG</p>
+
+      <div class="error-code">
+        <%= error.status || 500 %>
+      </div>
+
+      <% if (error.status === 404) { %>
+
+        <h1>ページが見つかりません</h1>
+
+      <% } else if (error.status === 400) { %>
+
+        <h1>入力内容を確認してください</h1>
+
+      <% } else { %>
+
+        <h1>エラーが発生しました</h1>
+
+      <% } %>
+
+      <p class="error-message">
+        <%= message %>
+      </p>
+
+      <div class="error-actions">
+
+        <button
+          type="button"
+          onclick="history.back()"
+          class="btn btn-outline"
+        >
+          前のページに戻る
+        </button>
+
+        <a href="/" class="btn btn-primary">
+          質問一覧に戻る
+        </a>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    Campus Q&A — Share knowledge, learn together.
+  </footer>
+
+</body>
+</html>

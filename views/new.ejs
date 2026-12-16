@@ -1,0 +1,163 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>質問を投稿する | Campus Q&A</title>
+  <link rel="stylesheet" href="/stylesheets/style.css">
+</head>
+
+<body>
+
+  <header class="header">
+    <div class="header-inner">
+
+      <a href="/" class="brand">
+        <span class="brand-logo">Q.</span>
+        <span class="brand-text">
+          <strong>Campus Q&A</strong>
+          <small>学びを、ひとりにしない。</small>
+        </span>
+      </a>
+
+      <a href="/" class="btn btn-outline">
+        質問一覧
+      </a>
+
+    </div>
+  </header>
+
+  <main class="container narrow">
+
+    <nav class="breadcrumb">
+      <a href="/">質問一覧</a>
+      <span>/</span>
+      <span>新しい質問</span>
+    </nav>
+
+    <div class="page-heading">
+
+      <p class="eyebrow">ASK A QUESTION</p>
+
+      <h1>質問を投稿する</h1>
+
+      <p>
+        あなたの疑問を、みんなに共有しましょう。
+      </p>
+
+    </div>
+
+    <section class="panel">
+
+      <form action="/questions/new" method="POST" class="form">
+
+        <!-- 投稿者名 -->
+        <div class="form-group">
+
+          <label for="author">
+            投稿者名 <span class="required">*</span>
+          </label>
+
+          <input
+            type="text"
+            id="author"
+            name="author"
+            placeholder="名前を入力"
+            maxlength="50"
+            required
+          >
+
+        </div>
+
+        <!-- 質問タイトル -->
+        <div class="form-group">
+
+          <label for="title">
+            質問タイトル <span class="required">*</span>
+          </label>
+
+          <input
+            type="text"
+            id="title"
+            name="title"
+            placeholder="何についての質問ですか？"
+            maxlength="150"
+            required
+          >
+
+          <p class="field-hint">
+            質問の内容が伝わるタイトルを入力してください。
+          </p>
+
+        </div>
+
+        <!-- カテゴリ -->
+        <div class="form-group">
+
+          <label for="category">
+            カテゴリ <span class="required">*</span>
+          </label>
+
+          <select id="category" name="category" required>
+
+            <option value="">カテゴリを選択してください</option>
+
+            <% categories.forEach(function (item) { %>
+
+              <option value="<%= item %>">
+                <%= item %>
+              </option>
+
+            <% }); %>
+
+          </select>
+
+        </div>
+
+        <!-- 質問内容 -->
+        <div class="form-group">
+
+          <label for="content">
+            質問内容 <span class="required">*</span>
+          </label>
+
+          <textarea
+            id="content"
+            name="content"
+            rows="8"
+            placeholder="困っていることや、わからないことを詳しく書いてください。"
+            maxlength="10000"
+            required
+          ></textarea>
+
+          <p class="field-hint">
+            試したことや、どこまで理解できているかを書くと回答を得やすくなります。
+          </p>
+
+        </div>
+
+        <div class="form-actions">
+
+          <a href="/" class="btn btn-outline">
+            キャンセル
+          </a>
+
+          <button type="submit" class="btn btn-primary">
+            質問を投稿する
+          </button>
+
+        </div>
+
+      </form>
+
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    Campus Q&A — Share knowledge, learn together.
+  </footer>
+
+</body>
+</html>
