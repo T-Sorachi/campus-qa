@@ -1,434 +1,181 @@
-
-/* ==============================
-   基本設定
-============================== */
-
-:root {
-  --primary: #254cdb;
-  --primary-dark: #1d3bb0;
-  --primary-light: #eef2ff;
-  --text: #17233d;
-  --muted: #64748b;
-  --background: #f5f7fb;
-  --white: #ffffff;
-  --border: #e2e8f0;
-  --danger: #b91c1c;
-  --danger-light: #fef2f2;
-  --radius: 16px;
-  --shadow: 0 4px 20px rgba(23, 35, 61, 0.04);
-}
-
+/* 基本設定：白地・文字・枠線を中心にする */
 * {
   box-sizing: border-box;
 }
 
-html {
-  scroll-behavior: smooth;
-}
-
 body {
   margin: 0;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  background: var(--background);
-  color: var(--text);
-  font-family:
-    -apple-system,
-    BlinkMacSystemFont,
-    "Hiragino Sans",
-    "Noto Sans JP",
-    sans-serif;
-  font-size: 15px;
-  line-height: 1.8;
-  -webkit-font-smoothing: antialiased;
+  background: #fff;
+  color: #222;
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
+  font-size: 16px;
+  line-height: 1.7;
 }
 
-h1,
-h2,
-h3,
-p {
-  margin: 0;
-}
-
-h1,
-h2,
-h3 {
-  line-height: 1.5;
+h1, h2, h3, p {
+  margin: 0 0 12px;
   overflow-wrap: anywhere;
 }
 
-a {
-  color: var(--primary);
-  text-decoration: none;
-}
+h1 { font-size: 24px; }
+h2 { font-size: 20px; }
+h3 { font-size: 17px; }
+a { color: #1756a9; }
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; }
+form { margin: 0; }
 
-button,
-input,
-textarea,
-select {
-  font: inherit;
-}
-
-button {
-  cursor: pointer;
-}
-
-button,
-a,
-input,
-select,
-textarea {
-  -webkit-tap-highlight-color: transparent;
-}
-
-a:focus-visible,
-button:focus-visible {
-  outline: 3px solid #93aaff;
-  outline-offset: 3px;
-}
-
-
-/* ==============================
-   ヘッダー
-============================== */
-
+/* ヘッダーと本文の幅をそろえる */
 .header {
-  background: var(--white);
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid #ccc;
+}
+
+.header-inner, .container {
+  width: calc(100% - 32px);
+  max-width: 900px;
+  margin: 0 auto;
 }
 
 .header-inner {
-  width: min(1120px, calc(100% - 48px));
-  min-height: 80px;
-  margin: 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px 0;
 }
 
 .brand {
+  color: #222;
+  font-size: 20px;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.header-actions, .answer-actions, .detail-actions, .form-actions, .error-actions {
   display: flex;
   align-items: center;
-  gap: 12px;
-  color: var(--text);
-}
-
-.brand-logo {
-  width: 42px;
-  height: 42px;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--primary);
-  color: var(--white);
-  border-radius: 12px;
-  font-size: 25px;
-  font-weight: 800;
-  letter-spacing: -2px;
-}
-
-.brand-text {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.5;
-}
-
-.brand-text strong {
-  font-size: 19px;
-  font-weight: 750;
-  letter-spacing: -0.5px;
-}
-
-.brand-text small {
-  color: var(--muted);
-  font-size: 11px;
-}
-
-
-/* ==============================
-   レイアウト
-============================== */
-
-.container {
-  width: min(1000px, calc(100% - 48px));
-  margin: 0 auto;
-  padding: 45px 0 70px;
-  flex: 1;
-}
-
-.container.narrow {
-  max-width: 780px;
-}
-
-.panel {
-  background: var(--white);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 32px;
-  box-shadow: var(--shadow);
-}
-
-.muted {
-  color: var(--muted);
-  font-size: 14px;
-}
-
-.divider {
-  height: 1px;
-  border: 0;
-  background: var(--border);
-  margin: 24px 0;
-}
-
-
-/* ==============================
-   ボタン
-============================== */
-
-.btn {
-  display: inline-flex;
-  justify-content: center;
-  align-items: center;
-  gap: 6px;
-  padding: 10px 20px;
-  min-height: 44px;
-  border: 1px solid transparent;
-  border-radius: 9px;
-  font-size: 14px;
-  font-weight: 650;
-  text-align: center;
-  white-space: nowrap;
-  line-height: 1.5;
-  transition:
-    background 0.15s ease,
-    border-color 0.15s ease;
-}
-
-.btn-primary {
-  background: var(--primary);
-  color: var(--white);
-}
-
-.btn-primary:hover {
-  background: var(--primary-dark);
-}
-
-.btn-outline {
-  background: var(--white);
-  color: var(--text);
-  border-color: var(--border);
-}
-
-.btn-outline:hover {
-  background: var(--background);
-  border-color: #cbd5e1;
-}
-
-.btn-danger {
-  background: var(--danger-light);
-  color: var(--danger);
-  border-color: #fecaca;
-}
-
-.btn-danger:hover {
-  background: #fee2e2;
-}
-
-.text-danger {
-  color: var(--danger);
-  border: none;
-  background: transparent;
-  font-size: 13px;
-  padding: 8px;
-}
-
-.text-danger:hover {
-  text-decoration: underline;
-}
-
-
-/* ==============================
-   トップページ
-============================== */
-
-.hero {
-  padding: 20px 0 36px;
-}
-
-.eyebrow {
-  color: var(--primary);
-  font-size: 11px;
-  font-weight: 750;
-  letter-spacing: 2px;
-  margin-bottom: 12px;
-}
-
-.hero h1 {
-  font-size: clamp(32px, 5vw, 48px);
-  font-weight: 750;
-  letter-spacing: -1.5px;
-  line-height: 1.4;
-}
-
-.hero-description {
-  color: var(--muted);
-  margin-top: 16px;
-  font-size: 15px;
-}
-
-
-/* ==============================
-   検索・カテゴリ
-============================== */
-
-.search-panel {
-  background: var(--white);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 22px;
-  box-shadow: var(--shadow);
-  margin-bottom: 36px;
-}
-
-.search-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 190px auto;
-  gap: 12px;
-  align-items: center;
-}
-
-.category-tabs {
-  display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 18px;
-}
-
-.category-tab {
-  color: var(--muted);
-  background: var(--background);
-  border: 1px solid transparent;
-  padding: 6px 17px;
-  border-radius: 100px;
-  font-size: 13px;
-  font-weight: 550;
-}
-
-.category-tab:hover {
-  color: var(--primary);
-  background: var(--primary-light);
-}
-
-.category-tab.active {
-  background: var(--primary);
-  color: var(--white);
-}
-
-.search-summary {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
   gap: 10px;
-  margin-bottom: 18px;
-  padding: 12px 16px;
-  background: var(--primary-light);
-  border-radius: 9px;
-  color: var(--muted);
-  font-size: 13px;
-  overflow-wrap: anywhere;
 }
 
-
-/* ==============================
-   セクション見出し
-============================== */
+.header-actions { font-size: 14px; }
+.user-name { overflow-wrap: anywhere; }
+.container { padding: 24px 0 40px; }
+.container.narrow { max-width: 720px; }
+.page-heading, .section-heading { margin-bottom: 20px; }
 
 .section-heading {
   display: flex;
+  align-items: baseline;
   justify-content: space-between;
-  align-items: center;
-  gap: 15px;
-  margin-bottom: 18px;
+  gap: 12px;
 }
 
-.section-heading h2 {
-  font-size: 23px;
-  font-weight: 700;
+.section-heading h1, .section-heading h2 { margin: 0; }
+.muted, .date, .result-count, .field-hint { color: #555; }
+.date, .field-hint { font-size: 14px; }
+.result-count { white-space: nowrap; }
+.breadcrumb { margin-bottom: 16px; font-size: 14px; }
+.breadcrumb span { margin-left: 6px; }
+
+/* ボタンは操作の違いが分かる最低限の配色にする */
+.btn {
+  display: inline-block;
+  padding: 7px 12px;
+  border: 1px solid #999;
+  border-radius: 3px;
+  background: #fff;
+  color: #222;
+  text-align: center;
+  text-decoration: none;
+  line-height: 1.5;
 }
 
-.result-count {
-  color: var(--muted);
-  font-size: 13px;
-  flex-shrink: 0;
+.btn-primary {
+  border-color: #1756a9;
+  background: #1756a9;
+  color: #fff;
 }
 
+.btn-danger, .text-danger {
+  color: #a32020;
+  border-color: #a32020;
+}
 
-/* ==============================
-   質問カード
-============================== */
+.text-danger {
+  border: 0;
+  background: none;
+  text-decoration: underline;
+}
 
-.question-list {
+.btn:hover { filter: brightness(0.94); }
+a:focus-visible, button:focus-visible, input:focus-visible,
+select:focus-visible, textarea:focus-visible {
+  outline: 2px solid #1756a9;
+  outline-offset: 2px;
+}
+
+/* 投稿・編集・ログインのフォーム */
+.form, .form-group {
   display: flex;
   flex-direction: column;
-  gap: 14px;
 }
 
-.question-card {
-  display: block;
-  color: var(--text);
-  background: var(--white);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 24px;
-  box-shadow: var(--shadow);
-  transition:
-    border-color 0.15s ease,
-    box-shadow 0.15s ease,
-    transform 0.15s ease;
+.form { gap: 18px; }
+.form-group { gap: 5px; }
+.form-group label { font-weight: bold; }
+input, select, textarea {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #999;
+  border-radius: 3px;
+  padding: 8px;
+  background: #fff;
+  color: #222;
 }
 
-.question-card:hover {
-  border-color: #a5b4fc;
-  box-shadow: 0 6px 24px rgba(37, 76, 219, 0.08);
-  transform: translateY(-2px);
+textarea { resize: vertical; }
+input[readonly], .readonly-field { background: #f5f5f5; }
+.readonly-field { padding: 8px; overflow-wrap: anywhere; }
+.field-hint { margin: 0; }
+.required { color: #a32020; }
+.form-actions { margin-top: 6px; }
+
+/* 検索条件は1つのフォームにまとめる */
+.search-panel {
+  margin-bottom: 24px;
+  padding: 16px;
+  border: 1px solid #ccc;
 }
 
-.card-top {
+.search-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.search-panel .form-actions { margin-top: 12px; }
+
+/* 質問・回答・通知は枠線で区切る */
+.question-card, .answer-card, .notification-item {
+  padding: 16px 0;
+  border-bottom: 1px solid #ccc;
+}
+
+.card-top, .card-footer, .answer-header {
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  justify-content: space-between;
   flex-wrap: wrap;
-  gap: 10px;
-  margin-bottom: 13px;
+  gap: 8px;
 }
 
-.category-label {
-  color: var(--primary);
-  background: var(--primary-light);
-  padding: 4px 12px;
-  border-radius: 6px;
-  font-size: 12px;
-  font-weight: 650;
-}
-
-.date {
-  color: var(--muted);
-  font-size: 12px;
-}
-
-.question-title {
-  font-size: 19px;
-  font-weight: 700;
-  margin-bottom: 8px;
-}
-
+.card-top, .answer-header { margin-bottom: 8px; }
+.card-footer { margin-top: 12px; color: #555; font-size: 14px; }
+.question-title { font-size: 18px; }
 .question-preview {
-  color: var(--muted);
-  font-size: 14px;
+  margin-bottom: 0;
   overflow-wrap: anywhere;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -436,523 +183,28 @@ button:focus-visible {
   overflow: hidden;
 }
 
-.card-footer {
-  margin-top: 20px;
-  padding-top: 15px;
-  border-top: 1px solid var(--border);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-}
-
-.author-info {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  min-width: 0;
-  color: var(--muted);
-  font-size: 13px;
-  overflow-wrap: anywhere;
-}
-
-.avatar {
-  width: 30px;
-  height: 30px;
-  flex-shrink: 0;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--primary-light);
-  color: var(--primary);
-  font-size: 13px;
-  font-weight: 650;
-}
-
-.answer-count {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  color: var(--muted);
-  font-size: 13px;
-  flex-shrink: 0;
-}
-
-.arrow {
-  font-size: 23px;
-  line-height: 1;
-  color: var(--primary);
-}
-
-
-/* ==============================
-   0件表示
-============================== */
-
-.empty-state {
-  background: var(--white);
-  border: 1px dashed #cbd5e1;
-  border-radius: var(--radius);
-  padding: 50px 24px;
-  text-align: center;
-}
-
-.empty-state h3 {
-  font-size: 18px;
-}
-
-.empty-state p {
-  color: var(--muted);
-  font-size: 14px;
-  margin: 10px 0 20px;
-}
-
-.empty-icon {
-  width: 52px;
-  height: 52px;
-  margin: 0 auto 18px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--primary-light);
-  border-radius: 50%;
-  color: var(--primary);
-  font-size: 25px;
-  font-weight: 700;
-}
-
-.empty-state.compact {
-  padding: 28px 20px;
-}
-
-.empty-state.compact p {
-  margin-bottom: 0;
-}
-
-
-/* ==============================
-   パンくずリスト
-============================== */
-
-.breadcrumb {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 24px;
-  font-size: 13px;
-  color: var(--muted);
-}
-
-.breadcrumb a:hover {
-  text-decoration: underline;
-}
-
-
-/* ==============================
-   投稿・編集ページ
-============================== */
-
-.page-heading {
-  margin: 12px 0 28px;
-}
-
-.page-heading h1 {
-  font-size: 32px;
-  font-weight: 750;
-  letter-spacing: -0.7px;
-}
-
-.page-heading > p:last-child {
-  color: var(--muted);
-  margin-top: 8px;
-}
-
-.form {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-}
-
-.form-group {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-}
-
-.form-group label {
-  font-weight: 650;
-  font-size: 14px;
-}
-
-.required {
-  color: var(--danger);
-  margin-left: 3px;
-}
-
-input,
-textarea,
-select {
-  width: 100%;
-  border: 1px solid #d7dfe9;
-  border-radius: 9px;
-  padding: 11px 14px;
-  background: var(--white);
-  color: var(--text);
-  font-size: 14px;
-  min-width: 0;
-  outline: none;
-  transition:
-    border-color 0.15s ease,
-    box-shadow 0.15s ease;
-}
-
-input,
-select {
-  min-height: 46px;
-}
-
-input::placeholder,
-textarea::placeholder {
-  color: #94a3b8;
-}
-
-input:focus,
-select:focus,
-textarea:focus {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(37, 76, 219, 0.1);
-}
-
-textarea {
-  resize: vertical;
-  min-height: 120px;
-  line-height: 1.9;
-}
-
-.field-hint {
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1.7;
-}
-
-.readonly-field {
-  background: var(--background);
-  border: 1px solid var(--border);
-  padding: 12px 14px;
-  border-radius: 9px;
-  color: var(--muted);
-  overflow-wrap: anywhere;
-}
-
-.form-actions {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 12px;
-  padding-top: 20px;
-  border-top: 1px solid var(--border);
-  margin-top: 5px;
-}
-
-
-/* ==============================
-   質問詳細
-============================== */
-
-.detail-panel {
-  margin-bottom: 36px;
-}
-
-.detail-title {
-  font-size: clamp(24px, 4vw, 32px);
-  line-height: 1.5;
-  margin: 16px 0;
-  font-weight: 750;
-  letter-spacing: -0.5px;
-}
-
-.detail-content {
-  font-size: 15px;
-  color: #334155;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  line-height: 2;
-}
-
-.detail-actions {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 10px;
-  margin-top: 28px;
-  padding-top: 20px;
-  border-top: 1px solid var(--border);
-}
-
-.detail-actions form {
-  margin: 0;
-}
-
-
-/* ==============================
-   回答一覧・回答投稿
-============================== */
-
-.answers-section {
-  margin-bottom: 32px;
-}
-
-.answer-list {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.answer-card {
-  background: var(--white);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 23px;
-  box-shadow: var(--shadow);
-}
-
-.answer-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 14px;
-}
-
-.answer-header strong {
-  color: var(--text);
-  font-size: 14px;
-}
-
-.answer-avatar {
-  width: 36px;
-  height: 36px;
-  background: #ecfdf5;
-  color: #047857;
-}
-
-.answer-date {
-  display: block;
-  font-size: 11px;
-}
-
-.answer-content {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  font-size: 15px;
-  line-height: 1.9;
-  color: #334155;
-}
-
-.answer-form-panel h2 {
-  font-size: 21px;
-  margin-bottom: 8px;
-}
-
-.answer-form-panel > .muted {
-  margin-bottom: 24px;
-}
-
-.back-link {
-  display: inline-block;
-  font-size: 14px;
-  margin-top: 28px;
-  font-weight: 600;
-}
-
-.back-link:hover {
-  text-decoration: underline;
-}
-
-
-/* ==============================
-   エラーページ
-============================== */
-
-.error-panel {
-  text-align: center;
-  padding: 55px 32px;
-  margin-top: 30px;
-}
-
-.error-code {
-  color: var(--primary);
-  font-size: 82px;
-  font-weight: 800;
-  line-height: 1.2;
-  letter-spacing: -4px;
-  margin: 15px 0;
-}
-
-.error-panel h1 {
-  font-size: 24px;
-  margin: 12px 0;
-}
-
-.error-message {
-  color: var(--muted);
-  overflow-wrap: anywhere;
-  margin: 15px 0 30px;
-}
-
-.error-actions {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
-
-/* ==============================
-   フッター
-============================== */
-
-.footer {
-  color: var(--muted);
-  text-align: center;
-  font-size: 11px;
-  letter-spacing: 0.3px;
-  padding: 25px 20px;
-  border-top: 1px solid var(--border);
-}
-
-
-/* ==============================
-   スマートフォン対応
-============================== */
-
-@media (max-width: 640px) {
-
-  .header-inner {
-    width: calc(100% - 32px);
-    min-height: 70px;
-    gap: 10px;
-  }
-
-  .brand {
-    gap: 8px;
-  }
-
-  .brand-logo {
-    width: 36px;
-    height: 36px;
-    font-size: 22px;
-  }
-
-  .brand-text strong {
-    font-size: 16px;
-  }
-
-  .brand-text small {
-    font-size: 10px;
-  }
-
-  .container {
-    width: calc(100% - 32px);
-    padding: 25px 0 45px;
-  }
-
-  .hero {
-    padding: 18px 0 28px;
-  }
-
-  .hero h1 {
-    font-size: 34px;
-  }
-
-  .hero-description {
-    font-size: 13px;
-  }
-
-  .search-panel {
-    padding: 16px;
-    margin-bottom: 28px;
-  }
-
-  .search-row {
-    grid-template-columns: 1fr;
-    gap: 10px;
-  }
-
-  .category-tab {
-    font-size: 12px;
-    padding: 6px 13px;
-  }
-
-  .question-card,
-  .answer-card,
-  .panel {
-    padding: 20px;
-  }
-
-  .question-title {
-    font-size: 17px;
-  }
-
-  .question-preview {
-    font-size: 13px;
-  }
-
-  .section-heading h2 {
-    font-size: 20px;
-  }
-
-  .page-heading h1 {
-    font-size: 27px;
-  }
-
-  .btn {
-    padding: 10px 14px;
-    font-size: 13px;
-  }
-
-  .form-actions {
-    flex-wrap: wrap;
-  }
-
-  .form-actions > * {
-    flex: 1;
-  }
-
-  .detail-title {
-    font-size: 24px;
-  }
-
-  input,
-  textarea,
-  select {
-    font-size: 16px;
-  }
-
-  .error-code {
-    font-size: 64px;
-  }
-
-  .error-panel {
-    padding: 35px 20px;
-  }
-
-  .error-panel h1 {
-    font-size: 21px;
-  }
-
-}
-
-@media (prefers-reduced-motion: reduce) {
-
-  html {
-    scroll-behavior: auto;
-  }
-
-  * {
-    transition: none !important;
-  }
-
+.category-label { font-size: 14px; }
+.category-label + .category-label { margin-left: 8px; }
+.resolved-badge { color: #24622e; }
+.detail-panel, .answers-section { margin-bottom: 28px; }
+.detail-title { margin: 12px 0; }
+.author-info { overflow-wrap: anywhere; }
+.answer-date { display: block; }
+.divider { margin: 16px 0; border: 0; border-top: 1px solid #ccc; }
+.detail-content, .answer-content { white-space: pre-wrap; overflow-wrap: anywhere; }
+.status-panel, .detail-actions, .answer-actions { margin-top: 16px; }
+.status-panel h3 { font-size: 16px; margin-bottom: 8px; }
+.best-answer-badge { color: #735100; font-weight: bold; }
+.notification-item h2 { font-size: 18px; }
+.empty-state { padding: 20px 0; }
+.back-link { display: inline-block; margin-top: 20px; }
+.error-code { font-size: 24px; font-weight: bold; }
+.error-actions { margin-top: 20px; }
+
+/* 小さい画面では検索条件を縦に並べる */
+@media (max-width: 600px) {
+  .header-actions { width: 100%; }
+  .search-fields { grid-template-columns: 1fr; }
+  .section-heading { flex-wrap: wrap; }
+  .header-actions .btn { padding: 6px 8px; }
 }

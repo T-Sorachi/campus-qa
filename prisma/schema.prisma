@@ -1,4 +1,3 @@
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -8,6 +7,20 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+// ユーザー
+model User {
+  id            Int            @id @default(autoincrement())
+  name          String
+  username      String         @unique
+  passwordHash  String
+  createdAt     DateTime       @default(now())
+  questions     Question[]
+  answers       Answer[]
+  likes         Like[]
+  notifications Notification[]
+}
+
+// 質問
 model Question {
   id         Int      @id @default(autoincrement())
   title      String
@@ -16,14 +29,69 @@ model Question {
   category   String
   createdAt  DateTime @default(now())
   isResolved Boolean  @default(false)
-  answers    Answer[]
+
+  userId Int?
+  user   User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  answers       Answer[]
+  bestAnswerId  Int?           @unique
+  bestAnswer    Answer?        @relation("BestAnswer", fields: [bestAnswerId], references: [id], onDelete: SetNull)
+  notifications Notification[]
 }
 
+// 回答
 model Answer {
   id         Int      @id @default(autoincrement())
   questionId Int
   author     String
   content    String
   createdAt  DateTime @default(now())
+
+  userId Int?
+  user   User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  question      Question       @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  bestFor       Question?      @relation("BestAnswer")
+  likes         Like[]
+  notifications Notification[]
+
+  @@index([questionId])
+}
+
+// ユーザーと回答の組み合わせで、いいねの重複を防ぐ
+model Like {
+  id       Int    @id @default(autoincrement())
+  userId   Int
+  answerId Int
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  answer   Answer @relation(fields: [answerId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, answerId])
+  @@index([answerId])
+}
+
+// 回答と一緒に通知を保存する。回答・質問が消えたら通知も消える
+model Notification {
+  id         Int      @id @default(autoincrement())
+  userId     Int
+  questionId Int
+  answerId   Int      @unique
+  isRead     Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  answer     Answer   @relation(fields: [answerId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead])
+  @@index([questionId])
+}
+
+// ログイン状態
+model Session {
+  sid    String   @id @db.VarChar
+  sess   Json     @db.Json
+  expire DateTime @db.Timestamp(6)
+
+  @@index([expire], map: "IDX_session_expire")
+  @@map("session")
 }

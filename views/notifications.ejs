@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>通知 | Campus Q&A</title><link rel="stylesheet" href="/stylesheets/style.css"></head>
+<body>
+  <%- include('partials/header') %>
+  <main class="container narrow">
+    <div class="page-heading"><h1>通知</h1><p>自分の質問への新しい回答を確認できます。</p></div>
+    <% if (notifications.length === 0) { %>
+      <div class="empty-state"><h2>通知はありません</h2></div>
+    <% } %>
+    <% notifications.forEach(function (notification) { %>
+      <article class="panel notification-item">
+        <% if (notification.isRead) { %><span class="category-label">既読</span><% } else { %><span class="best-answer-badge">未読</span><% } %>
+        <h2><%= notification.question.title %></h2>
+        <p><%= notification.answer.author %> さんが回答しました。</p>
+        <time class="date"><%= notification.createdAt.toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo' }) %></time>
+        <div class="answer-actions">
+          <form action="/notifications/<%= notification.id %>/read" method="POST">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="state" value="read"><input type="hidden" name="open" value="yes">
+            <button type="submit" class="btn btn-primary">質問を見る（既読にする）</button>
+          </form>
+          <form action="/notifications/<%= notification.id %>/read" method="POST">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <% if (notification.isRead) { %>
+              <input type="hidden" name="state" value="unread"><button type="submit" class="btn btn-outline">未読に戻す</button>
+            <% } else { %>
+              <input type="hidden" name="state" value="read"><button type="submit" class="btn btn-outline">既読にする</button>
+            <% } %>
+          </form>
+        </div>
+      </article>
+    <% }); %>
+    <a href="/" class="back-link">← 質問一覧に戻る</a>
+  </main>
+</body></html>

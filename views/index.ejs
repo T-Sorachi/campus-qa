@@ -1,315 +1,90 @@
-
 <!DOCTYPE html>
 <html lang="ja">
-
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>質問一覧 | Campus Q&A</title>
   <link rel="stylesheet" href="/stylesheets/style.css">
 </head>
-
 <body>
-
-  <header class="header">
-    <div class="header-inner">
-
-      <a href="/" class="brand">
-        <span class="brand-logo">Q.</span>
-        <span class="brand-text">
-          <strong>Campus Q&A</strong>
-          <small>学びを、ひとりにしない。</small>
-        </span>
-      </a>
-
-      <a href="/questions/new" class="btn btn-primary">
-        ＋ 質問する
-      </a>
-
-    </div>
-  </header>
-
+  <%- include('partials/header') %>
   <main class="container">
+    <div class="section-heading">
+      <h1>質問一覧</h1>
+      <span class="result-count"><%= questions.length %>件の質問</span>
+    </div>
 
-    <!-- メインメッセージ -->
-
-    <section class="hero">
-
-      <p class="eyebrow">STUDENT COMMUNITY</p>
-
-      <h1>みんなの疑問が、<br>学びになる。</h1>
-
-      <p class="hero-description">
-        わからないことを質問して、みんなで解決しよう。
-      </p>
-
-    </section>
-
-    <!-- 検索フォーム -->
-
-    <section class="search-panel">
-
+    <!-- 検索・絞り込み・並べ替えを同じフォームで送る -->
+    <section class="search-panel" aria-label="質問を検索">
       <form action="/" method="GET">
-
-        <div class="search-row">
-
-          <input
-            type="search"
-            name="keyword"
-            value="<%= keyword %>"
-            placeholder="質問タイトル・内容から検索"
-            aria-label="キーワード"
-          >
-
-          <select name="category" aria-label="カテゴリ">
-
-            <option value="">すべてのカテゴリ</option>
-
-            <% categories.forEach(function (item) { %>
-
-              <option
-                value="<%= item %>"
-                <%= category === item ? 'selected' : '' %>
-              >
-                <%= item %>
-              </option>
-
-            <% }); %>
-
-          </select>
-
-          <a href="/" class="btn btn-outline">
-            リセット
-          </a>
-
+        <div class="search-fields">
+          <div class="form-group">
+            <label for="keyword">キーワード</label>
+            <input type="search" id="keyword" name="keyword" value="<%= keyword %>" placeholder="タイトル・内容から検索">
+          </div>
+          <div class="form-group">
+            <label for="category">カテゴリ</label>
+            <select id="category" name="category">
+              <option value="">すべてのカテゴリ</option>
+              <% categories.forEach(function (item) { %>
+                <option value="<%= item %>" <% if (category === item) { %>selected<% } %>><%= item %></option>
+              <% }); %>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="status">解決状態</label>
+            <select id="status" name="status">
+              <option value="">すべての解決状態</option>
+              <option value="open" <% if (status === 'open') { %>selected<% } %>>未解決のみ</option>
+              <option value="resolved" <% if (status === 'resolved') { %>selected<% } %>>解決済みのみ</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="sort">並べ替え</label>
+            <select id="sort" name="sort">
+              <option value="newest" <% if (sort === 'newest') { %>selected<% } %>>新しい順</option>
+              <option value="answers" <% if (sort === 'answers') { %>selected<% } %>>回答件数が多い順</option>
+            </select>
+          </div>
         </div>
-
-        <!-- 高度な検索 -->
-
-        <div class="search-row" style="margin-top: 12px;">
-
-          <!-- 解決状態による絞り込み -->
-
-          <select name="status" aria-label="解決状態">
-
-            <option value="" <%= status === '' ? 'selected' : '' %>>
-              すべての解決状態
-            </option>
-
-            <option value="open" <%= status === 'open' ? 'selected' : '' %>>
-              未解決のみ
-            </option>
-
-            <option value="resolved" <%= status === 'resolved' ? 'selected' : '' %>>
-              解決済みのみ
-            </option>
-
-          </select>
-
-          <!-- 並べ替え -->
-
-          <select name="sort" aria-label="並べ替え">
-
-            <option value="newest" <%= sort === 'newest' ? 'selected' : '' %>>
-              新しい順
-            </option>
-
-            <option value="answers" <%= sort === 'answers' ? 'selected' : '' %>>
-              回答件数が多い順
-            </option>
-
-          </select>
-
-          <button type="submit" class="btn btn-primary">
-            検索
-          </button>
-
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">検索</button>
+          <a href="/" class="btn btn-outline">リセット</a>
         </div>
-
       </form>
-
-      <!-- カテゴリ別の絞り込み -->
-
-      <div class="category-tabs">
-
-        <a
-          href="/?keyword=<%= encodeURIComponent(keyword) %>&amp;status=<%= encodeURIComponent(status) %>&amp;sort=<%= encodeURIComponent(sort) %>"
-          class="category-tab <%= !category ? 'active' : '' %>"
-        >
-          すべて
-        </a>
-
-        <% categories.forEach(function (item) { %>
-
-          <a
-            href="/?category=<%= encodeURIComponent(item) %>&amp;keyword=<%= encodeURIComponent(keyword) %>&amp;status=<%= encodeURIComponent(status) %>&amp;sort=<%= encodeURIComponent(sort) %>"
-            class="category-tab <%= category === item ? 'active' : '' %>"
-          >
-            <%= item %>
-          </a>
-
-        <% }); %>
-
-      </div>
-
     </section>
 
-    <!-- 質問一覧 -->
-
-    <section class="questions-section">
-
-      <div class="section-heading">
-
-        <h2>質問一覧</h2>
-
-        <span class="result-count">
-          <%= questions.length %>件の質問
-        </span>
-
+    <% if (questions.length === 0) { %>
+      <div class="empty-state">
+        <h2>質問が見つかりませんでした</h2>
+        <p>検索条件を変えるか、新しい質問を投稿してください。</p>
+        <a href="/questions/new">質問を投稿する</a>
       </div>
+    <% } %>
 
-      <!-- 検索条件の表示 -->
-
-      <% if (keyword || category || status || sort === 'answers') { %>
-
-        <div class="search-summary">
-
-          <span>
-
-            検索条件：
-            <%= keyword || 'キーワード指定なし' %>
-            /
-            <%= category || '全カテゴリ' %>
-            /
-            <%= status === 'resolved'
-              ? '解決済み'
-              : status === 'open'
-              ? '未解決'
-              : '全状態' %>
-            /
-            <%= sort === 'answers'
-              ? '回答件数順'
-              : '新着順' %>
-
-          </span>
-
-          <a href="/">検索条件をリセット</a>
-
-        </div>
-
-      <% } %>
-
-      <!-- 0件の場合 -->
-
-      <% if (questions.length === 0) { %>
-
-        <div class="empty-state">
-
-          <span class="empty-icon">?</span>
-
-          <h3>質問が見つかりませんでした</h3>
-
-          <p>
-            別のキーワードで検索するか、
-            新しい質問を投稿してみましょう。
-          </p>
-
-          <a href="/questions/new" class="btn btn-primary">
-            質問を投稿する
-          </a>
-
-        </div>
-
-      <% } %>
-
-      <!-- 質問カード -->
-
-      <div class="question-list">
-
-        <% questions.forEach(function (question) { %>
-
-          <a
-            href="/questions/<%= question.id %>"
-            class="question-card"
-          >
-
-            <div class="card-top">
-
-              <span class="category-label">
-                <%= question.category %>
-              </span>
-
-              <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 10px;">
-
-                <!-- 解決状態の表示 -->
-
-                <% if (question.isResolved) { %>
-
-                  <span class="category-label" style="background: #ecfdf5; color: #047857;">
-                    ✓ 解決済み
-                  </span>
-
-                <% } else { %>
-
-                  <span class="category-label" style="background: #f1f5f9; color: #475569;">
-                    ○ 未解決
-                  </span>
-
-                <% } %>
-
-                <time class="date">
-                  <%= question.createdAt.toLocaleDateString('ja-JP', {
-                    timeZone: 'Asia/Tokyo'
-                  }) %>
-                </time>
-
-              </div>
-
+    <div class="question-list">
+      <% questions.forEach(function (question) { %>
+        <article class="question-card">
+          <div class="card-top">
+            <div>
+              <span class="category-label"><%= question.category %></span>
+              <% if (question.isResolved) { %>
+                <span class="category-label resolved-badge">解決済み</span>
+              <% } else { %>
+                <span class="category-label">未解決</span>
+              <% } %>
             </div>
-
-            <h3 class="question-title">
-              <%= question.title %>
-            </h3>
-
-            <p class="question-preview">
-              <%= question.content %>
-            </p>
-
-            <div class="card-footer">
-
-              <div class="author-info">
-
-                <span class="avatar">
-                  <%= question.author.charAt(0) %>
-                </span>
-
-                <span><%= question.author %></span>
-
-              </div>
-
-              <div class="answer-count">
-
-                <%= question._count.answers %>件の回答
-
-                <span class="arrow">›</span>
-
-              </div>
-
-            </div>
-
-          </a>
-
-        <% }); %>
-
-      </div>
-
-    </section>
-
+            <time class="date"><%= question.createdAt.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' }) %></time>
+          </div>
+          <h2 class="question-title"><a href="/questions/<%= question.id %>"><%= question.title %></a></h2>
+          <p class="question-preview"><%= question.content %></p>
+          <div class="card-footer">
+            <span><%= question.author %></span>
+            <span><%= question._count.answers %>件の回答</span>
+          </div>
+        </article>
+      <% }); %>
+    </div>
   </main>
-
-  <footer class="footer">
-    Campus Q&A — Share knowledge, learn together.
-  </footer>
-
 </body>
 </html>

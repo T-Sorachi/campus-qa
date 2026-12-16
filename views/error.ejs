@@ -10,29 +10,11 @@
 
 <body>
 
-  <header class="header">
-    <div class="header-inner">
-
-      <a href="/" class="brand">
-        <span class="brand-logo">Q.</span>
-        <span class="brand-text">
-          <strong>Campus Q&A</strong>
-          <small>学びを、ひとりにしない。</small>
-        </span>
-      </a>
-
-      <a href="/" class="btn btn-outline">
-        質問一覧
-      </a>
-
-    </div>
-  </header>
+  <%- include('partials/header') %>
 
   <main class="container narrow">
 
     <section class="panel error-panel">
-
-      <p class="eyebrow">SOMETHING WENT WRONG</p>
 
       <div class="error-code">
         <%= error.status || 500 %>
@@ -75,10 +57,6 @@
     </section>
 
   </main>
-
-  <footer class="footer">
-    Campus Q&A — Share knowledge, learn together.
-  </footer>
 
 </body>
 </html>
