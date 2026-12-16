@@ -1,33 +1,35 @@
-# ローカル確認・GitHub更新・Render再デプロイ
+# 起動・検証・Render公開の手順
 
-## 現在の状態
+提出版は、質問の登録・更新・削除を `routes/create.js`・`update.js`・`delete.js` に分けています。技術構成・URL・フォーム・DB定義は維持しています。
 
-既存の `qa-app`、`feature/auth` ブランチに変更を反映しています。コミット・プッシュ・mainへのマージ・本番公開は行っていません。Prismaは6.19.3のままです。新しい依存パッケージは追加していません。元から追加途中だった認証用パッケージを使用しています。
+## ローカルで起動する
 
-追加マイグレーションは `20261216150000_add_answer_features` です。既存3件のマイグレーションは変更していません。元のローカルDBへの適用と、専用検証DBへの適用を行いました。DBリセットは行っていません。
-
-## ローカルで動かす
-
-VS Codeで元の `qa-app` フォルダを開き、ターミナルをそのフォルダで開きます。
+初めて取得したソースの場合は、Node.js 22.22.0とPostgreSQLを用意して次を実行します。既存の.envは上書きしません。
 
 ```bash
+cp -n .env.example .env
+```
+
+.envのDATABASE_URLをローカルDBへ設定し、SESSION_SECRETには32文字以上のランダム値を設定します。NODE_ENVはdevelopmentにします。実際の接続情報はGitに登録しません。
+
+```bash
+npm ci --include=dev
+npx prisma generate
+npx prisma migrate deploy
 npm run check
 npm start
 ```
 
-ブラウザで [http://localhost:3000](http://localhost:3000) を開きます。3000番が使用中なら、`PORT=3100 npm start` で起動し、3100番を開きます。
+[http://localhost:3000](http://localhost:3000)を開きます。3000番が使用中なら `PORT=3100 npm start` とし、3100番へアクセスします。
 
-`.env` のDATABASE_URLはローカルの接続先を維持しています。SESSION_SECRETが未設定・短すぎる場合は、この作業でランダム値をローカルに設定しました。値を報告資料やGitへコピーしないでください。ローカルではNODE_ENVをproductionにしません。productionのCookieはHTTPS専用だからです。
+新しいDBには既存4件のマイグレーションが適用されます。今回のファイル分割では、DB定義やmigrationを変更していません。既存DBへの `migrate deploy` は未適用のmigrationだけを適用します。DBリセットは必要ありません。
 
-新規登録でアカウントAを作り、別のブラウザまたはプライベートウィンドウでアカウントBを作ってください。通常ウィンドウを2枚開くだけではCookieが共有され、同じログイン状態になることがあります。
+## 自動テストを実行する
 
-確認する順序：Aで質問→Bで回答→Aで通知を開く→ベストアンサー→いいね追加/取消→編集/解決状態→自分が作ったデータを削除。BにはAの質問の編集・削除ボタンが出ないことも確認します。
+`npm run check` はJavaScriptと全EJSの文法チェックです。
+`npm test` は実際のHTTPとPostgreSQLを使う99項目のテストです。専用DBのホストがlocalhost等で、DB名に `_test` または `_verify` を含む場合だけ動きます。
 
-## 自動テストを再実行する
-
-`npm test` はローカルの専用検証DBだけを使えます。既存のアプリ用DBや本番DBを誤って変更しないよう、ホストがlocalhost等で、DB名に `_test` または `_verify` が必要です。
-
-初回は新しい検証DBを作成し、そのDBへの接続URLを環境変数DATABASE_URLに設定した上で、以下を実行します。実際のパスワードを含むURLは、共有資料・スクリーンショットへ出さないでください。
+専用の検証DBを作成し、その接続先をターミナルの環境変数DATABASE_URLへ設定した状態で実行します。通常のアプリ用.envを検証用に書き換える必要はありません。本番の接続先を使わないでください。
 
 ```bash
 npx prisma migrate deploy
@@ -35,94 +37,53 @@ npx prisma generate
 npm test
 ```
 
-すでに今回作成した `campus_qa_codex_verify_20261216` も利用できます。`.env` の通常DBを上書きする必要はなく、検証用ターミナルの環境変数で切り替えます。
-テストは毎回異なるIDでユーザー・質問を作り、そのテストが作った投稿を削除してCascadeを確認します。検証用ユーザー・匿名投稿は検証DBに残します。普段のアプリ用DBには作成しません。
+テストは毎回異なる名前で検証ユーザー・質問を作り、そのテストが作った投稿を削除してCascadeを確認します。検証用ユーザーと匿名投稿は専用検証DBに残ります。普段のアプリ用DBには作りません。
 
-## GitHubへ反映する（自分の動作確認が終わってから）
+## GitHubへ反映する
 
-元のqa-appで実行します。
+変更前に現在のmainを取り込み、作業用ブランチで編集します。今回の提出準備は `refactor/crud-routes` ブランチで行っています。
 
 ```bash
-git branch --show-current
 git status --short
 git diff --check
-git diff
+npm run check
 ```
 
-ブランチが `feature/auth` であること、.envや接続情報が変更対象に含まれていないことを確認します。今回の作業以前からあったpackage.json・lock・認証用マイグレーションもコミットに必要です。
+変更内容を確認し、.envや接続情報を含めずコミットします。ブランチをpushした後、GitHubでmainへのPull Requestを作成し、確認後にマージします。Renderはmainへの変更で自動デプロイします。
 
-```bash
-git add app.js lib/prisma.js lib/security.js routes/index.js routes/auth.js
-git add views public/stylesheets/style.css prisma/schema.prisma
-git add prisma/migrations/20261216130911_add_user_auth
-git add prisma/migrations/20261216150000_add_answer_features
-git add package.json package-lock.json .env.example scripts
-git add STUDY_GUIDE.md DEPLOYMENT.md VERIFICATION_REPORT.md
-git diff --cached --stat
-git diff --cached
-```
+## Renderで維持する設定
 
-最後の差分確認時は画面共有や録画をしない状態で、秘密が含まれていないことを確認してください。
+| 項目 | 設定 |
+| --- | --- |
+| Repository | T-Sorachi/campus-qa |
+| Branch | main |
+| Auto-Deploy | On Commit |
+| NODE_VERSION | 22.22.0 |
+| NODE_ENV | production |
+| DATABASE_URL | 既存の本番PostgreSQLへの接続先 |
+| SESSION_SECRET | 設定済みの32文字以上のランダム値 |
+| Start Command | npm start（npm run startでも同じ） |
 
-```bash
-git commit -m "Add authentication, ownership, best answers, likes and notifications"
-git push -u origin feature/auth
-```
+本番DBパスワードの更新は本人が完了済みです。SESSION_SECRETも本人がRenderで生成・保存済みです。既存の値を不用意に変更するとログイン中のセッションが無効になるので維持します。
 
-[GitHubのリポジトリ](https://github.com/T-Sorachi/campus-qa)で `feature/auth` → `main` のPull Requestを作り、自分の確認が済んでからマージします。Renderの自動デプロイが有効な場合、mainへのマージが公開を開始するため、先に以下の環境変数・DBパスワード更新を済ませてください。
-
-## Renderの公開前準備
-
-1. 以前画面に写った本番DBのパスワードを更新します。Renderの接続先や、ほかにそのDBを使う設定も必要に応じ更新します。
-2. RenderのEnvironmentでDATABASE_URLが本番DBを指していることを確認します。ローカル検証DBのURLを入れないでください。
-3. NODE_ENV=`production`、NODE_VERSION=`22.22.0` を維持します。
-4. SESSION_SECRETに32文字以上のランダムな値を設定します。ローカルと別の値を使ってください。既に十分な値があれば不用意に変更しません（変更すると既存ログインは無効になります）。
-5. 本番DBのバックアップを確保します。DBリセットや既存migrationの書き換えはしません。
-
-秘密の生成は次のコマンドで行えます。出力は本人のRender設定だけに貼り付けます。録画・スクリーンショットに含めないでください。
-
-```bash
-node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
-```
-
-## Renderのビルド設定
-
-Build Commandは指定されていたものを維持します。
+Build Commandは次の手順を維持します。
 
 ```bash
 npm ci --include=dev && npx prisma generate && npx prisma migrate deploy && backup=$(mktemp -d) && cp -a node_modules/.prisma "$backup/" && npm uninstall prisma --legacy-peer-deps --ignore-scripts && mkdir -p node_modules/.prisma && cp -a "$backup/.prisma/." node_modules/.prisma/ && test ! -d node_modules/prisma && npm audit --omit=dev --audit-level=high
 ```
 
-Start Command：
+Prisma Clientを生成・保存してから、実行時に不要なPrisma CLIを除去し、生成物を戻して本番依存関係を監査します。ビルド用コピーで変更されたlockファイルをローカル開発用へ戻さないでください。
 
-```bash
-npm start
-```
+## 公開後の確認
 
-`prisma migrate deploy` がまだ未適用の認証用migrationと今回の追加migrationを順に適用します。Prisma Clientを先に生成して保存し、CLIを削除した後に生成物を戻す手順です。アプリ実行時はPrisma CLIを必要としません。
+Renderで対象のコミットがLiveになり、Build successful、マイグレーション適用済み、最後のnpm auditが成功していることを確認します。
 
-この手順でnpmがロックファイルを変更するのはRender上のビルド用コピーです。そのファイルをローカルのpackage-lock.jsonへ上書きしないでください。ローカル開発にはCLIが必要です。
+[公開アプリ](https://campus-qa-en8p.onrender.com)をHTTPSで開き、一覧・登録・ログインと、2アカウントによる質問・回答・編集・削除・本人権限・ベストアンサー・いいね・通知を確認します。テストでは専用のデータだけを使い、既存の利用者データは変更しません。
 
-## 再デプロイ後に自分で確認すること
+## 既知の制限と依存関係
 
-main反映後、Renderで最新コミットをデプロイします。ログで4件のmigrationが適用済みになり、最終の本番依存関係監査が成功することを確認します。
-
-[公開アプリ](https://campus-qa-en8p.onrender.com)をHTTPSで開き、次を確認します。
-
-- A/Bの登録、重複ID拒否、誤パスワード拒否、ログイン・ログアウト。
-- 再読み込み後のログイン維持、スマートフォンでのヘッダー表示。
-- 質問・複数回答・編集・削除・確認ダイアログ。
-- 本人のボタンだけ表示されること、他人の編集URLを直接開くと拒否されること。
-- ベストアンサーの選択/変更/解除、選択された自分の回答を削除できること。
-- いいね追加/取消/件数、通知と既読/未読。
-- キーワード・カテゴリ・解決状態・回答件数順、0件表示。
-- 自分で作った質問削除時、回答・いいね・通知も消えること。
-- Renderでサーバーが再起動してもDBデータが残ること。
-
-今回、本番への変更・操作を伴う検証はしていません。ローカルでの成功だけで公開後の環境変数やHTTPS接続が正しく設定されたとは断定できないため、公開後の確認を行ってください。
-
-## 依存関係の注意
-
-通常の開発環境の監査ではPrisma CLI由来のhighが4件残っています。内訳はprisma / @prisma/config / effect / deepmerge-tsです。指定されたCLI除去後は本番依存関係の監査0件を確認しました。`npm audit fix --force` やPrismaのメジャー更新は行っていません。
-
-ログイン試行制限のカウンターはサーバーのメモリです。再起動でリセットされ、複数インスタンス間では共有されません。現在の通常の1インスタンス構成を想定した課題向けの実装です。セッション本体はPostgreSQLに保存します。
+- Prismaは6.19.3を維持。強制メジャー更新や監査の無効化はしていません。
+- 前回の監査では開発用Prisma CLI由来のhighが4件あり、CLI除去後の本番依存関係監査は0件でした。今回の公開でもビルドの最終監査を確認します。
+- ログイン試行制限のカウンターはメモリにあり、再起動でリセットされます。複数インスタンス間で共有しません。ログインセッション本体はPostgreSQLです。
+- Renderの無料インスタンスは休止後の初回表示に時間がかかることがあります。
+- プロフィール変更・アカウント削除・パスワード再設定・メール通知・リアルタイム通信は課題対象外のため実装していません。
