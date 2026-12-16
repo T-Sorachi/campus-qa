@@ -1,335 +1,124 @@
-
 <!DOCTYPE html>
 <html lang="ja">
-
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><%= question.title %> | Campus Q&A</title>
   <link rel="stylesheet" href="/stylesheets/style.css">
 </head>
-
 <body>
-
-  <header class="header">
-    <div class="header-inner">
-
-      <a href="/" class="brand">
-        <span class="brand-logo">Q.</span>
-        <span class="brand-text">
-          <strong>Campus Q&A</strong>
-          <small>学びを、ひとりにしない。</small>
-        </span>
-      </a>
-
-      <a href="/questions/new" class="btn btn-primary">
-        ＋ 質問する
-      </a>
-
-    </div>
-  </header>
-
+  <%- include('partials/header') %>
+  <% const isOwner = currentUser && currentUser.id === question.userId; %>
   <main class="container narrow">
-
-    <nav class="breadcrumb">
-      <a href="/">質問一覧</a>
-      <span>/</span>
-      <span>質問詳細</span>
-    </nav>
-
-    <!-- 質問詳細 -->
-
+    <nav class="breadcrumb"><a href="/">質問一覧</a><span>/</span><span>質問詳細</span></nav>
     <article class="panel detail-panel">
-
       <div class="card-top">
-
-        <span class="category-label">
-          <%= question.category %>
-        </span>
-
-        <!-- 解決状態 -->
-
+        <span class="category-label"><%= question.category %></span>
         <% if (question.isResolved) { %>
-
-          <span class="category-label" style="background: #ecfdf5; color: #047857;">
-            ✓ 解決済み
-          </span>
-
+          <span class="category-label resolved-badge">解決済み</span>
         <% } else { %>
-
-          <span class="category-label" style="background: #f1f5f9; color: #475569;">
-            ○ 未解決
-          </span>
-
+          <span class="category-label">未解決</span>
         <% } %>
-
-        <time class="date">
-          <%= question.createdAt.toLocaleString('ja-JP', {
-            timeZone: 'Asia/Tokyo'
-          }) %>
-        </time>
-
+        <time class="date"><%= question.createdAt.toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo' }) %></time>
       </div>
-
-      <h1 class="detail-title">
-        <%= question.title %>
-      </h1>
-
-      <div class="author-info">
-
-        <span class="avatar">
-          <%= question.author.charAt(0) %>
-        </span>
-
-        <span><%= question.author %></span>
-
-      </div>
-
+      <h1 class="detail-title"><%= question.title %></h1>
+      <div class="author-info"><span><%= question.author %></span></div>
       <hr class="divider">
-
-      <div class="detail-content">
-        <%= question.content %>
-      </div>
-
-      <!-- 発展課題G：解決状態の変更 -->
-
-      <section
-        style="
-          margin-top: 28px;
-          padding: 18px;
-          border: 1px solid #e2e8f0;
-          border-radius: 12px;
-          background: <%= question.isResolved ? '#ecfdf5' : '#f5f7fb' %>;
-        "
-      >
-
-        <h3 style="font-size: 15px; margin-bottom: 6px;">
-          質問の解決状態
-        </h3>
-
-        <% if (question.isResolved) { %>
-
-          <p class="muted">
-            この質問は解決済みです。
-          </p>
-
-        <% } else { %>
-
-          <p class="muted">
-            この質問はまだ解決していません。
-            問題が解決したら、状態を変更しましょう。
-          </p>
-
-        <% } %>
-
-        <form
-          action="/questions/<%= question.id %>/status"
-          method="POST"
-          style="margin-top: 12px;"
-        >
-
-          <input
-            type="hidden"
-            name="status"
-            value="<%= question.isResolved ? 'open' : 'resolved' %>"
-          >
-
-          <% if (question.isResolved) { %>
-
-            <button type="submit" class="btn btn-outline">
-              未解決に戻す
-            </button>
-
-          <% } else { %>
-
-            <button type="submit" class="btn btn-primary">
-              ✓ 解決済みにする
-            </button>
-
-          <% } %>
-
-        </form>
-
-      </section>
-
-      <!-- 質問の編集・削除 -->
-
-      <div class="detail-actions">
-
-        <a
-          href="/questions/<%= question.id %>/edit"
-          class="btn btn-outline"
-        >
-          編集する
-        </a>
-
-        <form
-          action="/questions/<%= question.id %>/delete"
-          method="POST"
-          onsubmit="return confirm('この質問を削除しますか？関連する回答もすべて削除されます。');"
-        >
-
-          <button type="submit" class="btn btn-danger">
-            削除する
-          </button>
-
-        </form>
-
-      </div>
-
-    </article>
-
-    <!-- 回答一覧 -->
-
-    <section class="answers-section">
-
-      <div class="section-heading">
-
-        <h2>回答</h2>
-
-        <span class="result-count">
-          <%= question.answers.length %>件の回答
-        </span>
-
-      </div>
-
-      <% if (question.answers.length === 0) { %>
-
-        <div class="empty-state compact">
-
-          <h3>まだ回答がありません</h3>
-
-          <p>最初の回答を投稿してみましょう。</p>
-
+      <div class="detail-content"><%= question.content %></div>
+      <% if (isOwner) { %>
+        <section class="status-panel">
+          <h3>質問の解決状態</h3>
+          <form action="/questions/<%= question.id %>/status" method="POST">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <% if (question.isResolved) { %>
+              <input type="hidden" name="status" value="open">
+              <button type="submit" class="btn btn-outline">未解決に戻す</button>
+            <% } else { %>
+              <input type="hidden" name="status" value="resolved">
+              <button type="submit" class="btn btn-primary">解決済みにする</button>
+            <% } %>
+          </form>
+        </section>
+        <div class="detail-actions">
+          <a href="/questions/<%= question.id %>/edit" class="btn btn-outline">編集する</a>
+          <form action="/questions/<%= question.id %>/delete" method="POST" onsubmit="return confirm('この質問を削除しますか？関連する回答もすべて削除されます。');">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <button type="submit" class="btn btn-danger">削除する</button>
+          </form>
         </div>
-
       <% } %>
-
+    </article>
+    <section class="answers-section">
+      <div class="section-heading"><h2>回答</h2><span class="result-count"><%= question.answers.length %>件の回答</span></div>
+      <% if (question.answers.length === 0) { %>
+        <div class="empty-state compact"><h3>まだ回答がありません</h3><p>最初の回答を投稿してみましょう。</p></div>
+      <% } %>
       <div class="answer-list">
-
         <% question.answers.forEach(function (answer) { %>
-
-          <article class="answer-card">
-
+          <article class="answer-card" id="answer-<%= answer.id %>">
+            <% if (question.bestAnswerId === answer.id) { %>
+              <p class="best-answer-badge">ベストアンサー</p>
+            <% } %>
             <div class="answer-header">
-
               <div class="author-info">
 
-                <span class="avatar answer-avatar">
-                  <%= answer.author.charAt(0) %>
-                </span>
-
-                <div>
-
-                  <strong><%= answer.author %></strong>
-
-                  <time class="date answer-date">
-                    <%= answer.createdAt.toLocaleString('ja-JP', {
-                      timeZone: 'Asia/Tokyo'
-                    }) %>
-                  </time>
-
-                </div>
-
+                <div><strong><%= answer.author %></strong><time class="date answer-date"><%= answer.createdAt.toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo' }) %></time></div>
               </div>
-
-              <form
-                action="/answers/<%= answer.id %>/delete"
-                method="POST"
-                onsubmit="return confirm('この回答を削除しますか？');"
-              >
-
-                <button type="submit" class="text-danger">
-                  削除
-                </button>
-
-              </form>
-
+              <% if (currentUser && currentUser.id === answer.userId) { %>
+                <form action="/answers/<%= answer.id %>/delete" method="POST" onsubmit="return confirm('この回答を削除しますか？');">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                  <button type="submit" class="text-danger">削除</button>
+                </form>
+              <% } %>
             </div>
-
-            <div class="answer-content">
-              <%= answer.content %>
+            <div class="answer-content"><%= answer.content %></div>
+            <div class="answer-actions">
+              <% if (currentUser) { %>
+                <form action="/answers/<%= answer.id %>/like" method="POST">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                  <% if (likedAnswerIds.includes(answer.id)) { %>
+                    <input type="hidden" name="action" value="remove">
+                    <button type="submit" class="btn btn-outline" aria-pressed="true">いいねを取り消す（<%= answer._count.likes %>）</button>
+                  <% } else { %>
+                    <input type="hidden" name="action" value="add">
+                    <button type="submit" class="btn btn-outline" aria-pressed="false">いいね（<%= answer._count.likes %>）</button>
+                  <% } %>
+                </form>
+              <% } else { %>
+                <span class="muted">いいね <%= answer._count.likes %>件</span>
+              <% } %>
+              <% if (isOwner) { %>
+                <form action="/questions/<%= question.id %>/best-answer" method="POST">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                  <% if (question.bestAnswerId === answer.id) { %>
+                    <input type="hidden" name="answerId" value="">
+                    <button type="submit" class="btn btn-outline">ベストアンサーを解除</button>
+                  <% } else { %>
+                    <input type="hidden" name="answerId" value="<%= answer.id %>">
+                    <button type="submit" class="btn btn-outline">ベストアンサーに選ぶ</button>
+                  <% } %>
+                </form>
+              <% } %>
             </div>
-
           </article>
-
         <% }); %>
-
       </div>
-
     </section>
-
-    <!-- 回答投稿フォーム -->
-
     <section class="panel answer-form-panel">
-
-      <h2>回答を投稿する</h2>
-
-      <p class="muted">
-        あなたの知識や経験が、誰かの学びにつながります。
-      </p>
-
-      <form
-        action="/questions/<%= question.id %>/answers"
-        method="POST"
-        class="form"
-      >
-
-        <div class="form-group">
-
-          <label for="author">
-            回答者名 <span class="required">*</span>
-          </label>
-
-          <input
-            type="text"
-            id="author"
-            name="author"
-            placeholder="名前を入力"
-            maxlength="50"
-            required
-          >
-
-        </div>
-
-        <div class="form-group">
-
-          <label for="content">
-            回答内容 <span class="required">*</span>
-          </label>
-
-          <textarea
-            id="content"
-            name="content"
-            rows="5"
-            placeholder="あなたの回答を入力してください。"
-            maxlength="10000"
-            required
-          ></textarea>
-
-        </div>
-
-        <div class="form-actions">
-
-          <button type="submit" class="btn btn-primary">
-            回答を投稿する
-          </button>
-
-        </div>
-
-      </form>
-
+      <% if (currentUser) { %>
+        <h2>回答を投稿する</h2>
+        <p class="muted">あなたの知識や経験が、誰かの学びにつながります。</p>
+        <form action="/questions/<%= question.id %>/answers" method="POST" class="form">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <div class="form-group"><label for="author">回答者名</label><input type="text" id="author" value="<%= currentUser.name %>" readonly></div>
+          <div class="form-group"><label for="content">回答内容 <span class="required">*</span></label><textarea id="content" name="content" rows="5" maxlength="10000" required></textarea></div>
+          <div class="form-actions"><button type="submit" class="btn btn-primary">回答を投稿する</button></div>
+        </form>
+      <% } else { %>
+        <p>回答・いいねをするにはログインしてください。</p><a href="/login" class="btn btn-primary">ログイン</a>
+      <% } %>
     </section>
-
-    <a href="/" class="back-link">
-      ← 質問一覧に戻る
-    </a>
-
+    <a href="/" class="back-link">← 質問一覧に戻る</a>
   </main>
-
-  <footer class="footer">
-    Campus Q&A — Share knowledge, learn together.
-  </footer>
-
 </body>
 </html>

@@ -10,23 +10,7 @@
 
 <body>
 
-  <header class="header">
-    <div class="header-inner">
-
-      <a href="/" class="brand">
-        <span class="brand-logo">Q.</span>
-        <span class="brand-text">
-          <strong>Campus Q&A</strong>
-          <small>学びを、ひとりにしない。</small>
-        </span>
-      </a>
-
-      <a href="/" class="btn btn-outline">
-        質問一覧
-      </a>
-
-    </div>
-  </header>
+  <%- include('partials/header') %>
 
   <main class="container narrow">
 
@@ -37,8 +21,6 @@
     </nav>
 
     <div class="page-heading">
-
-      <p class="eyebrow">ASK A QUESTION</p>
 
       <h1>質問を投稿する</h1>
 
@@ -51,6 +33,7 @@
     <section class="panel">
 
       <form action="/questions/new" method="POST" class="form">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
 
         <!-- 投稿者名 -->
         <div class="form-group">
@@ -59,14 +42,7 @@
             投稿者名 <span class="required">*</span>
           </label>
 
-          <input
-            type="text"
-            id="author"
-            name="author"
-            placeholder="名前を入力"
-            maxlength="50"
-            required
-          >
+          <input type="text" id="author" value="<%= currentUser.name %>" readonly>
 
         </div>
 
@@ -154,10 +130,6 @@
     </section>
 
   </main>
-
-  <footer class="footer">
-    Campus Q&A — Share knowledge, learn together.
-  </footer>
 
 </body>
 </html>
