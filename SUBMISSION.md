@@ -18,10 +18,10 @@ Campus Q&Aは、学生同士で質問や回答を共有するWebアプリです�
 | 処理 | 画面のコード | サーバーのコード | DB操作の開始行 |
 | --- | --- | --- | --- |
 | Create | `views/new.ejs` 35行 | `routes/create.js` 11行 | 同ファイル17行 |
-| Update | `views/edit.ejs` 43行 | `routes/update.js` 17行 | 同ファイル25行 |
+| Update | `views/edit.ejs` 43行 | `routes/update.js` 15行 | 同ファイル23行 |
 | Delete | `views/detail.ejs` 44行 | `routes/delete.js` 6行 | 同ファイル10行 |
 
-回答が連動して削除される理由は `prisma/schema.prisma` 53行の `onDelete: Cascade` で説明します。
+回答が連動して削除される理由は `prisma/schema.prisma` 50行の `onDelete: Cascade` で説明します。
 
 約5分の配分と説明例、入力からDBまでの具体例、確認問題は [STUDY_GUIDE.md](STUDY_GUIDE.md) にあります。動画ではコードを指しながら、自分の言葉で説明してください。
 

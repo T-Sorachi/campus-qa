@@ -51,7 +51,7 @@ qa-app/
 
 ### app.jsの順序
 
-`app.js` の33行でフォーム本文を読み取ります。その後、セッション、CSRF、ログインユーザー取得を行い、82〜87行で各ルーターへ渡します。88行の404は最後です。
+`app.js` の32行でフォーム本文を読み取ります。その後、セッション、CSRF、ログインユーザー取得を行い、78〜83行で各ルーターへ渡します。84行の404は最後です。
 
 ```js
 app.use('/', require('./routes/auth'));
@@ -85,8 +85,8 @@ GETは画面の表示や検索に、POSTは登録・変更・削除などに使�
 | --- | --- |
 | `views/new.ejs` 35行 | formの送信先・POSTを指定する |
 | `views/new.ejs` 36行 | セッションと一致するCSRFトークンを送る |
-| `views/new.ejs` 45行 | ログイン中の投稿者名を読み取り専用で表示する |
-| `views/new.ejs` 59行・103行・78行 | title・content・categoryという項目名を付ける |
+| `views/new.ejs` 44行 | ログイン中の投稿者名を読み取り専用で表示する |
+| `views/new.ejs` 57行・99行・75行 | title・content・categoryという項目名を付ける |
 | `routes/create.js` 1〜5行 | Express、Prisma、入力検査などを読み込む |
 | `routes/create.js` 7〜9行 | GETで投稿フォームを表示。ログイン確認も行う |
 | `routes/create.js` 11行 | POST `/questions/new` の登録処理を開始する |
@@ -112,7 +112,7 @@ const category = getText(req.body.category);
 validateQuestion(title, content, category);
 ```
 
-app.jsの `express.urlencoded` が本文を読み取るため、`req.body` から値を取り出せます。`getText` は文字列かを確認して前後の空白を取り除きます。`validateQuestion` は `lib/question.js` の6行からの関数です。必須項目・文字数・正しいカテゴリを確認し、失敗したら400のエラーへ進みます。
+app.jsの `express.urlencoded` が本文を読み取るため、`req.body` から値を取り出せます。`getText` は文字列かを確認して前後の空白を取り除きます。`validateQuestion` は `lib/question.js` の5行からの関数です。必須項目・文字数・正しいカテゴリを確認し、失敗したら400のエラーへ進みます。
 
 HTMLのrequiredやmaxlengthも入力を確認しますが、ブラウザの検査を外して送信される可能性があるため、サーバー側の検査が必要です。
 
@@ -130,7 +130,7 @@ HTMLのrequiredやmaxlengthも入力を確認しますが、ブラウザの検�
 | `prisma.question.create` | 入力に加えauthor=`そら`、userId=7、isResolved=falseを保存する |
 | 戻り値 `question` | 保存された質問。仮にDBがid=12を付けたとする |
 | `res.redirect(303, ...)` | `/questions/12` をGETで開くようにブラウザへ伝える |
-| `routes/index.js` 35行 | 質問12をDBから取得し、detail.ejsで表示する |
+| `routes/index.js` 33行 | 質問12をDBから取得し、detail.ejsで表示する |
 
 ### 保存部分の変数と意味
 
@@ -159,18 +159,18 @@ create.jsの27行の303は「次のページはGETで開く」という応答で
 
 | 場所 | 何をするか・なぜ必要か |
 | --- | --- |
-| `routes/update.js` 8行 | GET `/questions/:id/edit` で編集画面を開く |
-| `routes/update.js` 10〜11行 | URLのIDを数値として確認し、現在の質問をDBから探す |
-| `routes/update.js` 12行 | 存在する質問で、投稿者本人かを確認する |
-| `routes/update.js` 13行 | 現在の質問とカテゴリをedit.ejsへ渡す |
+| `routes/update.js` 7行 | GET `/questions/:id/edit` で編集画面を開く |
+| `routes/update.js` 8〜9行 | URLのIDを数値として確認し、現在の質問をDBから探す |
+| `routes/update.js` 10行 | 存在する質問で、投稿者本人かを確認する |
+| `routes/update.js` 11行 | 現在の質問とカテゴリをedit.ejsへ渡す |
 | `views/edit.ejs` 43〜48行 | 同じ質問IDへPOSTするフォームとCSRFを用意する |
-| `views/edit.ejs` 72行・116行 | 現在のタイトル・内容を編集欄に入れる |
-| `routes/update.js` 17行 | POSTの更新処理を開始する |
-| `routes/update.js` 18〜20行 | POSTでも対象の質問と所有者を確認する |
-| `routes/update.js` 21〜24行 | 変更後の入力を受け取り、共通の入力検査を行う |
-| `routes/update.js` 25〜35行 | whereで対象、dataで変更内容を指定してDB更新する |
-| `routes/update.js` 36行 | 更新した質問の詳細へ移動する |
-| `routes/update.js` 39行 | ルーターをapp.jsへ渡す |
+| `views/edit.ejs` 70行・112行 | 現在のタイトル・内容を編集欄に入れる |
+| `routes/update.js` 15行 | POSTの更新処理を開始する |
+| `routes/update.js` 16〜18行 | POSTでも対象の質問と所有者を確認する |
+| `routes/update.js` 19〜22行 | 変更後の入力を受け取り、共通の入力検査を行う |
+| `routes/update.js` 23〜33行 | whereで対象、dataで変更内容を指定してDB更新する |
+| `routes/update.js` 34行 | 更新した質問の詳細へ移動する |
+| `routes/update.js` 37行 | ルーターをapp.jsへ渡す |
 
 ### GETとPOSTで2回確認する理由
 
@@ -234,7 +234,7 @@ await prisma.question.update({
 | `routes/delete.js` 10〜15行 | ID・所有者が一致する質問をDBから削除する |
 | `routes/delete.js` 16行 | 一覧へ戻す |
 | `routes/delete.js` 19行 | ルーターをapp.jsへ渡す |
-| `prisma/schema.prisma` 45行・53行 | questionIdとCascadeで、質問削除時の回答削除を定義する |
+| `prisma/schema.prisma` 42行・50行 | questionIdとCascadeで、質問削除時の回答削除を定義する |
 
 ### 確認ダイアログと権限確認
 
@@ -286,8 +286,8 @@ question Question @relation(fields: [questionId], references: [id], onDelete: Ca
 | `getId` | `lib/security.js` 19行。URLの値が正しいIDか確認し数値へ変換 |
 | `requireLogin` | `lib/security.js` 26行。ログインしているか確認 |
 | `requireOwner` | `lib/security.js` 33行。対象の存在と投稿者本人かを確認 |
-| `validateQuestion` | `lib/question.js` 6行。必須項目・文字数・カテゴリを確認 |
-| `categories` | `lib/question.js` 4行。3種類のカテゴリの配列 |
+| `validateQuestion` | `lib/question.js` 5行。必須項目・文字数・カテゴリを確認 |
+| `categories` | `lib/question.js` 3行。3種類のカテゴリの配列 |
 | `title` / `content` / `category` | フォームから受け取って検査する値 |
 | `user` / `currentUser` | ログイン中のユーザー。名前やIDを使う |
 | `id` | 操作する質問のID。ユーザーIDとは別の番号 |
@@ -407,13 +407,13 @@ Likeに `userId` と `answerId` を保存します。`@@unique([userId, answerId
 
 ### 0:00〜0:25：全体の構成
 
-表示：ファイル一覧とapp.jsの84〜87行。
+表示：ファイル一覧とapp.jsの80〜83行。
 
 > Campus Q&Aは学生同士で質問と回答を共有するアプリです。画面はEJS、サーバー処理はExpress、DB操作はPrisma、保存先はPostgreSQLです。質問の登録・更新・削除は、それぞれcreate.js・update.js・delete.jsに分け、app.jsから呼び出しています。今回はこの3つの処理を説明します。
 
 ### 0:25〜1:55：Create（登録）
 
-操作：自分のアカウントで質問を1件投稿する。表示：new.ejsの35行・59行、create.jsの11〜27行。
+操作：自分のアカウントで質問を1件投稿する。表示：new.ejsの35行・57行、create.jsの11〜27行。
 
 > 投稿フォームはactionで送り先、methodでPOSTを指定しています。入力欄のnameがtitleなので、create.jsではreq.body.titleで入力を受け取れます。例えば「Node.jsの課題について」と入力すると、その文字列がtitleに入ります。getTextで前後の空白を除き、validateQuestionで空欄や文字数、カテゴリを確認します。
 >
@@ -423,7 +423,7 @@ Likeに `userId` と `answerId` を保存します。`@@unique([userId, answerId
 
 ### 1:55〜3:25：Update（更新）
 
-操作：自分の質問のタイトル・内容・カテゴリを変更する。表示：update.jsの8〜36行とedit.ejsの43行。
+操作：自分の質問のタイトル・内容・カテゴリを変更する。表示：update.jsの7〜34行とedit.ejsの43行。
 
 > 編集画面を開くGETでは、URLのidをreq.params.idで受け取ります。例えばquestions/12/editなら12です。getIdで数値として確認し、findUniqueで質問を取得します。requireOwnerでは質問のuserIdとログイン中のIDを比較し、本人だけに編集を許可します。取得した内容をEJSへ渡し、フォームに現在の値を表示します。
 >
@@ -431,7 +431,7 @@ Likeに `userId` と `answerId` を保存します。`@@unique([userId, answerId
 
 ### 3:25〜4:35：Delete（削除）
 
-操作：練習用の自分の質問と関連回答を使い、確認ダイアログと削除後の一覧を示す。表示：detail.ejsの44行、delete.jsの6〜16行、schema.prismaの53行。
+操作：練習用の自分の質問と関連回答を使い、確認ダイアログと削除後の一覧を示す。表示：detail.ejsの44行、delete.jsの6〜16行、schema.prismaの50行。
 
 > 削除フォームにはconfirmがあり、削除前に確認メッセージを出します。送信先URLのIDをdelete.jsで受け取り、質問を取得して本人かを確認します。その後prisma.question.deleteを使い、IDとユーザーIDが一致する質問を削除します。削除した詳細は開けないため、一覧へ戻ります。
 >
@@ -439,7 +439,7 @@ Likeに `userId` と `answerId` を保存します。`@@unique([userId, answerId
 
 ### 4:35〜5:00：安全性と保存の説明
 
-表示：app.jsの53行、lib/question.jsの6行、lib/security.jsの33行。
+表示：app.jsの51行、lib/question.jsの5行、lib/security.jsの33行。
 
 > 登録・更新・削除の前に、ログイン情報、必要な入力、本人の権限、CSRFトークンを確認しています。これらは不正な入力や他人の変更を防ぐためです。データはPostgreSQLに保存するので、アプリを再起動しても残ります。
 
@@ -451,25 +451,25 @@ Likeに `userId` と `answerId` を保存します。`@@unique([userId, answerId
 
 | メソッド | URL | ファイル・開始行 |
 | --- | --- | --- |
-| GET | `/register` | `routes/auth.js` 13行 |
-| POST | `/register` | `routes/auth.js` 14行 |
-| GET | `/login` | `routes/auth.js` 33行 |
-| POST | `/login` | `routes/auth.js` 34行 |
-| POST | `/logout` | `routes/auth.js` 49行 |
+| GET | `/register` | `routes/auth.js` 12行 |
+| POST | `/register` | `routes/auth.js` 13行 |
+| GET | `/login` | `routes/auth.js` 32行 |
+| POST | `/login` | `routes/auth.js` 33行 |
+| POST | `/logout` | `routes/auth.js` 48行 |
 | GET | `/questions/new` | `routes/create.js` 7行 |
 | POST | `/questions/new` | `routes/create.js` 11行 |
-| GET | `/questions/:id/edit` | `routes/update.js` 8行 |
-| POST | `/questions/:id/edit` | `routes/update.js` 17行 |
+| GET | `/questions/:id/edit` | `routes/update.js` 7行 |
+| POST | `/questions/:id/edit` | `routes/update.js` 15行 |
 | POST | `/questions/:id/delete` | `routes/delete.js` 6行 |
-| GET | `/` | `routes/index.js` 8行 |
-| GET | `/questions/:id` | `routes/index.js` 35行 |
-| POST | `/questions/:id/answers` | `routes/index.js` 57行 |
-| POST | `/answers/:id/delete` | `routes/index.js` 76行 |
-| POST | `/questions/:id/status` | `routes/index.js` 85行 |
-| POST | `/questions/:id/best-answer` | `routes/index.js` 96行 |
-| POST | `/answers/:id/like` | `routes/index.js` 111行 |
-| GET | `/notifications` | `routes/index.js` 127行 |
-| POST | `/notifications/:id/read` | `routes/index.js` 135行 |
+| GET | `/` | `routes/index.js` 7行 |
+| GET | `/questions/:id` | `routes/index.js` 33行 |
+| POST | `/questions/:id/answers` | `routes/index.js` 55行 |
+| POST | `/answers/:id/delete` | `routes/index.js` 74行 |
+| POST | `/questions/:id/status` | `routes/index.js` 83行 |
+| POST | `/questions/:id/best-answer` | `routes/index.js` 93行 |
+| POST | `/answers/:id/like` | `routes/index.js` 107行 |
+| GET | `/notifications` | `routes/index.js` 123行 |
+| POST | `/notifications/:id/read` | `routes/index.js` 131行 |
 
 Create・Update・Deleteは別ファイルですが、CSRF・セッションなどの共通処理はapp.jsで実行します。エラーは共通のエラー処理へ渡します。質問以外の回答削除、いいね取消などはindex.jsのままです。
 
@@ -481,8 +481,8 @@ Create・Update・Deleteは別ファイルですが、CSRF・セッションな�
 | --- | --- |
 | CreateのPOST | [create.js 11行](https://github.com/T-Sorachi/campus-qa/blob/main/routes/create.js#L11) |
 | CreateのDB保存 | [create.js 17行](https://github.com/T-Sorachi/campus-qa/blob/main/routes/create.js#L17) |
-| UpdateのPOST | [update.js 17行](https://github.com/T-Sorachi/campus-qa/blob/main/routes/update.js#L17) |
-| UpdateのDB更新 | [update.js 25行](https://github.com/T-Sorachi/campus-qa/blob/main/routes/update.js#L25) |
+| UpdateのPOST | [update.js 15行](https://github.com/T-Sorachi/campus-qa/blob/main/routes/update.js#L15) |
+| UpdateのDB更新 | [update.js 23行](https://github.com/T-Sorachi/campus-qa/blob/main/routes/update.js#L23) |
 | DeleteのPOST | [delete.js 6行](https://github.com/T-Sorachi/campus-qa/blob/main/routes/delete.js#L6) |
 | DeleteのDB削除 | [delete.js 10行](https://github.com/T-Sorachi/campus-qa/blob/main/routes/delete.js#L10) |
-| 回答のCascade | [schema.prisma 53行](https://github.com/T-Sorachi/campus-qa/blob/main/prisma/schema.prisma#L53) |
+| 回答のCascade | [schema.prisma 50行](https://github.com/T-Sorachi/campus-qa/blob/main/prisma/schema.prisma#L50) |

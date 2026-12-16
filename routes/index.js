@@ -4,7 +4,6 @@ const prisma = require('../lib/prisma');
 const { asyncRoute, createError, getText, getId, requireLogin, requireOwner } = require('../lib/security');
 const { categories } = require('../lib/question');
 
-// 質問一覧：検索条件をwhere、並び順をorderByにまとめる
 router.get('/', asyncRoute(async function (req, res) {
   const keyword = getText(req.query.keyword);
   let category = getText(req.query.category);
@@ -31,7 +30,6 @@ router.get('/', asyncRoute(async function (req, res) {
   res.render('index', { title: '質問一覧', questions: questions, keyword: keyword, category: category, categories: categories, status: status, sort: sort });
 }));
 
-// Read：この質問に属する回答と、いいね件数を取得する
 router.get('/questions/:id', asyncRoute(async function (req, res) {
   const id = getId(req.params.id);
   const question = await prisma.question.findUnique({
@@ -59,7 +57,7 @@ router.post('/questions/:id/answers', requireLogin, asyncRoute(async function (r
   const content = getText(req.body.content);
   if (!content || content.length > 10000) throw createError(400, '回答内容は1〜10000文字で入力してください。');
   const user = res.locals.currentUser;
-  // 回答と通知を一緒に保存し、片方だけが残ることを防ぐ
+  // 回答と通知はまとめて保存する
   await prisma.$transaction(async function (tx) {
     const question = await tx.question.findUnique({ where: { id: questionId } });
     if (!question) throw createError(404, '質問が見つかりません。');
@@ -78,7 +76,7 @@ router.post('/answers/:id/delete', requireLogin, asyncRoute(async function (req,
   const answer = await prisma.answer.findUnique({ where: { id: id } });
   requireOwner(answer, res.locals.currentUser);
   await prisma.answer.delete({ where: { id: id, userId: res.locals.currentUser.id } });
-  // ベストアンサーへの参照はSetNull、いいね・通知はCascadeで処理される
+  // 参照はSetNull、いいね・通知はCascadeで削除される
   res.redirect(303, '/questions/' + answer.questionId);
 }));
 
@@ -92,7 +90,6 @@ router.post('/questions/:id/status', requireLogin, asyncRoute(async function (re
   res.redirect(303, '/questions/' + id);
 }));
 
-// ベストアンサーは質問の1つの欄に保存するため、複数にはならない
 router.post('/questions/:id/best-answer', requireLogin, asyncRoute(async function (req, res) {
   const id = getId(req.params.id);
   const question = await prisma.question.findUnique({ where: { id: id } });
@@ -107,7 +104,6 @@ router.post('/questions/:id/best-answer', requireLogin, asyncRoute(async functio
   res.redirect(303, '/questions/' + id);
 }));
 
-// 明示的に「追加」「取消」を送る。同じ追加を繰り返しても1件のまま
 router.post('/answers/:id/like', requireLogin, asyncRoute(async function (req, res) {
   const id = getId(req.params.id);
   const answer = await prisma.answer.findUnique({ where: { id: id } });

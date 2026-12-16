@@ -4,7 +4,6 @@ const prisma = require('../lib/prisma');
 const { asyncRoute, createError, getText, hashPassword, verifyPassword, startLogin } = require('../lib/security');
 const router = express.Router();
 
-// IPごとに15分で10回まで。成功したリクエストは回数から除く
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, limit: 10, skipSuccessfulRequests: true,
   standardHeaders: 'draft-8', legacyHeaders: false,
@@ -38,7 +37,7 @@ router.post('/login', authLimiter, asyncRoute(async function (req, res) {
     throw createError(401, 'ログインIDまたはパスワードが違います。');
   }
   const user = await prisma.user.findUnique({ where: { username: username } });
-  // IDが存在しなくてもハッシュ計算を行い、応答時間の差を小さくする
+  // 存在しないIDでもハッシュを計算する
   let storedHash = 'scrypt$' + '0'.repeat(32) + '$' + '0'.repeat(128);
   if (user) storedHash = user.passwordHash;
   const correct = await verifyPassword(password, storedHash);

@@ -7,7 +7,6 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-// ユーザー
 model User {
   id            Int            @id @default(autoincrement())
   name          String
@@ -20,7 +19,6 @@ model User {
   notifications Notification[]
 }
 
-// 質問
 model Question {
   id         Int      @id @default(autoincrement())
   title      String
@@ -39,7 +37,6 @@ model Question {
   notifications Notification[]
 }
 
-// 回答
 model Answer {
   id         Int      @id @default(autoincrement())
   questionId Int
@@ -58,7 +55,6 @@ model Answer {
   @@index([questionId])
 }
 
-// ユーザーと回答の組み合わせで、いいねの重複を防ぐ
 model Like {
   id       Int    @id @default(autoincrement())
   userId   Int
@@ -70,7 +66,6 @@ model Like {
   @@index([answerId])
 }
 
-// 回答と一緒に通知を保存する。回答・質問が消えたら通知も消える
 model Notification {
   id         Int      @id @default(autoincrement())
   userId     Int
@@ -86,7 +81,6 @@ model Notification {
   @@index([questionId])
 }
 
-// ログイン状態
 model Session {
   sid    String   @id @db.VarChar
   sess   Json     @db.Json
