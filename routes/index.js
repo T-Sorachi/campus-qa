@@ -2,13 +2,7 @@ const express = require('express');
 const router = express.Router();
 const prisma = require('../lib/prisma');
 const { asyncRoute, createError, getText, getId, requireLogin, requireOwner } = require('../lib/security');
-const categories = ['授業', '課外活動', 'その他'];
-
-function validateQuestion(title, content, category) {
-  if (!title || !content || !category) throw createError(400, 'すべての項目を入力してください。');
-  if (title.length > 150 || content.length > 10000) throw createError(400, 'タイトルは150文字以内、内容は10000文字以内で入力してください。');
-  if (!categories.includes(category)) throw createError(400, '正しいカテゴリを選択してください。');
-}
+const { categories } = require('../lib/question');
 
 // 質問一覧：検索条件をwhere、並び順をorderByにまとめる
 router.get('/', asyncRoute(async function (req, res) {
@@ -37,30 +31,6 @@ router.get('/', asyncRoute(async function (req, res) {
   res.render('index', { title: '質問一覧', questions: questions, keyword: keyword, category: category, categories: categories, status: status, sort: sort });
 }));
 
-router.get('/questions/new', requireLogin, function (req, res) {
-  res.render('new', { title: '質問を投稿する', categories: categories });
-});
-
-// Create：フォーム入力を確認し、ログイン中のユーザー名とIDで保存する
-router.post('/questions/new', requireLogin, asyncRoute(async function (req, res) {
-  const title = getText(req.body.title);
-  const content = getText(req.body.content);
-  const category = getText(req.body.category);
-  validateQuestion(title, content, category);
-  const user = res.locals.currentUser;
-  const question = await prisma.question.create({
-    data: {
-      title: title,
-      content: content,
-      author: user.name,
-      category: category,
-      userId: user.id,
-      isResolved: false
-    }
-  });
-  res.redirect(303, '/questions/' + question.id);
-}));
-
 // Read：この質問に属する回答と、いいね件数を取得する
 router.get('/questions/:id', asyncRoute(async function (req, res) {
   const id = getId(req.params.id);
@@ -82,50 +52,6 @@ router.get('/questions/:id', asyncRoute(async function (req, res) {
     for (const like of likes) likedAnswerIds.push(like.answerId);
   }
   res.render('detail', { title: question.title, question: question, likedAnswerIds: likedAnswerIds });
-}));
-
-router.get('/questions/:id/edit', requireLogin, asyncRoute(async function (req, res) {
-  const id = getId(req.params.id);
-  const question = await prisma.question.findUnique({ where: { id: id } });
-  requireOwner(question, res.locals.currentUser);
-  res.render('edit', { title: '質問を編集する', question: question, categories: categories });
-}));
-
-// Update：IDで質問を取得→本人確認→入力確認→更新
-router.post('/questions/:id/edit', requireLogin, asyncRoute(async function (req, res) {
-  const id = getId(req.params.id);
-  const question = await prisma.question.findUnique({ where: { id: id } });
-  requireOwner(question, res.locals.currentUser);
-  const title = getText(req.body.title);
-  const content = getText(req.body.content);
-  const category = getText(req.body.category);
-  validateQuestion(title, content, category);
-  await prisma.question.update({
-    where: {
-      id: id,
-      userId: res.locals.currentUser.id
-    },
-    data: {
-      title: title,
-      content: content,
-      category: category
-    }
-  });
-  res.redirect(303, '/questions/' + id);
-}));
-
-// Delete：本人確認後に質問を削除。関連データはDBのCascadeで削除する
-router.post('/questions/:id/delete', requireLogin, asyncRoute(async function (req, res) {
-  const id = getId(req.params.id);
-  const question = await prisma.question.findUnique({ where: { id: id } });
-  requireOwner(question, res.locals.currentUser);
-  await prisma.question.delete({
-    where: {
-      id: id,
-      userId: res.locals.currentUser.id
-    }
-  });
-  res.redirect(303, '/');
 }));
 
 router.post('/questions/:id/answers', requireLogin, asyncRoute(async function (req, res) {

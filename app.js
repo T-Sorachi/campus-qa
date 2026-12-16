@@ -78,7 +78,12 @@ app.use(asyncRoute(async function (req, res, next) {
   }
   next();
 }));
+// 本文の読み取り・セッション・CSRF・ユーザー取得の後に各ルーターへ渡す
 app.use('/', require('./routes/auth'));
+// /questions/newを/questions/:idより先に登録し、newをIDとして扱わせない
+app.use('/', require('./routes/create'));
+app.use('/', require('./routes/update'));
+app.use('/', require('./routes/delete'));
 app.use('/', require('./routes/index'));
 app.use(function (req, res, next) { next(createError(404, 'ページが見つかりません。')); });
 app.use(function (err, req, res, next) {

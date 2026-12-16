@@ -1,80 +1,138 @@
 # Campus Q&A 学習ガイド
 
-実装したコードを、自分の言葉で説明するための資料です。最初に質問の投稿・編集・削除を動かし、次にコードをたどってください。暗記するより、「この処理がないと何が困るか」を考えると説明しやすくなります。
+この資料は、質問のCreate・Update・Deleteを授業と同じように別ファイルへ分けた提出版のコードに対応しています。GitHubのmainブランチとVS Codeの同じファイルを使い、コードを指しながら動画を説明できます。
 
-## 1. アプリの構成
+行番号はこの資料の更新時点の正確な番号です。VS Codeでファイルを開いて `Control + G` を押すと、指定した行へ移動できます。以後コードに行を追加すると番号も変わります。
 
-| ファイル・技術 | 役割 |
-| --- | --- |
-| `bin/www` | HTTPサーバーを起動し、ブラウザからの接続を待つ |
-| `app.js` | Express全体の設定。フォームの読み取り、セッション、CSRF、ログイン情報、ルート、エラー画面を順番に準備する |
-| `routes/index.js` | 質問・回答のCRUD、検索、解決状態、ベストアンサー、いいね、通知の処理 |
-| `routes/auth.js` | アカウント登録、ログイン、ログアウト、ログイン試行回数の制限 |
-| `lib/security.js` | 繰り返し使う入力変換、本人確認、パスワードのハッシュ化など |
-| `views/*.ejs` | データを埋め込んだHTMLを作るテンプレート |
-| `views/partials/header.ejs` | 全ページで使うヘッダー。ログイン状態と通知件数を表示する |
-| `public/stylesheets/style.css` | 配色、余白、画面サイズに合わせた表示 |
-| `lib/prisma.js` | Prisma Clientを1つ作り、DB操作で共有する |
-| `prisma/schema.prisma` | テーブルの項目、関連、一意制約、削除時の動作を定義する |
-| `prisma/migrations/` | DB構造を変更するSQLの履歴。適用済みの履歴は書き換えない |
-| Prisma | JavaScriptのオブジェクトを使ってDBを安全に操作する道具 |
-| PostgreSQL | 質問・回答・ユーザー・通知などを実際に保存するDB |
-
-### GETとPOST
-
-GETはページの表示や検索のためのリクエストです。例：`GET /questions/3` は質問3の詳細を表示します。
-POSTは保存・更新・削除などのためのリクエストです。例：`POST /questions/3/edit` は質問3を更新します。POSTにしただけで安全になるわけではなく、ログイン・CSRF・所有者の確認も必要です。
-
-検索フォームの入力はURLのクエリになり `req.query.keyword` などで受け取ります。投稿フォームの入力は本文になり `req.body.title` などで受け取ります。URLの `:id` に対応する値は `req.params.id` です。
-
-### ブラウザからDBまで
+## 1. アプリ全体とファイルの役割
 
 ```text
-ブラウザのフォーム
-  → POST（title・content・category・_csrf）
-  → app.js（本文の解析、セッション、CSRF確認、ユーザー取得）
-  → routes/index.js（ログイン・所有者・入力の確認）
-  → Prisma Client（create / findMany / update / delete）
-  → PostgreSQL（データを保存・取得）
-  → リダイレクト、またはEJSでHTMLを作成
-  → ブラウザに表示
+qa-app/
+├── app.js                   全体の設定と各ルーターへの振り分け
+├── bin/www                  HTTPサーバーの起動
+├── routes/
+│   ├── index.js             一覧・詳細・検索・回答・その他の発展機能
+│   ├── create.js            質問投稿画面（GET）と質問登録（POST）
+│   ├── update.js            質問編集画面（GET）と質問更新（POST）
+│   ├── delete.js            質問削除（POST）
+│   ├── auth.js              登録・ログイン・ログアウト
+│   └── users.js             既存の雛形。app.jsには登録していない
+├── lib/
+│   ├── prisma.js            共有するPrisma Client
+│   ├── question.js          カテゴリと質問入力の共通チェック
+│   └── security.js          本人確認・入力変換・ハッシュ化など
+├── views/
+│   ├── new.ejs              質問投稿フォーム
+│   ├── edit.ejs             質問編集フォーム
+│   ├── detail.ejs           質問詳細・削除・回答など
+│   ├── index.ejs            一覧と検索フォーム
+│   ├── login.ejs / register.ejs / notifications.ejs / error.ejs
+│   └── partials/header.ejs  共通ヘッダー
+├── public/stylesheets/style.css
+├── prisma/schema.prisma    DBの項目・型・関連・制約
+├── prisma/migrations/      DB構造を変更した履歴
+└── scripts/                文法チェックとHTTP機能テスト
 ```
 
-`async` は待ち時間がある処理を扱う関数、`await` はDB操作などが終わるまで、その関数の次の行へ進まないための書き方です。`asyncRoute` はDB処理中のエラーをExpressのエラー画面へ渡します。
+ファイルを分けても、ブラウザから見えるURLは同じです。「どの質問か」はURLやフォームの値から決まり、ファイル名がURLを決めるわけではありません。
+
+| 技術・変数 | 役割 |
+| --- | --- |
+| Node.js | サーバー側でJavaScriptを実行する |
+| Express | URLとGET/POSTに対応する処理を呼び、応答を返す |
+| EJS | DBから取得した値などをHTMLに埋め込み、画面を作る |
+| Prisma | `create` / `findUnique` / `update` / `delete` などでDBを操作する |
+| PostgreSQL | 質問・回答・ユーザーなどを実際に保存する |
+| schema.prisma | 保存項目・型・テーブルの関連・削除時の連動を定義する |
+| `req` | ブラウザから届いたリクエスト。本文やURLの値を持つ |
+| `res` | ブラウザにHTMLや移動先などの応答を返すために使う |
+| `const` | 値を再代入しない変数を宣言する |
+| `async` / `await` | DBなどの処理の完了を待ち、その結果を使う |
+
+### app.jsの順序
+
+`app.js` の33行でフォーム本文を読み取ります。その後、セッション、CSRF、ログインユーザー取得を行い、82〜87行で各ルーターへ渡します。88行の404は最後です。
+
+```js
+app.use('/', require('./routes/auth'));
+app.use('/', require('./routes/create'));
+app.use('/', require('./routes/update'));
+app.use('/', require('./routes/delete'));
+app.use('/', require('./routes/index'));
+```
+
+`require` は別のファイルを読み込みます。各ルートファイルの `module.exports = router` が、そのファイルのルーターをapp.jsへ渡します。これはCommonJS形式です。
+
+Expressは登録順に一致する処理を探します。`create.js` の `/questions/new` を `index.js` の `/questions/:id` より先に登録することで、`new` がIDとして処理されるのを防ぎます。CSRFなどの共通チェックも、分割した各ルーターへ進む前に必ず通ります。
+
+### GET・POSTと、値を取り出す場所
+
+GETは画面の表示や検索に、POSTは登録・変更・削除などに使います。POSTにしただけで安全になるわけではなく、入力・ログイン・所有者・CSRFの確認も必要です。
+
+| 例 | 取り出し方 | 役割 |
+| --- | --- | --- |
+| 検索URL `/?keyword=Node` | `req.query.keyword` | 検索条件 |
+| 更新URL `/questions/12/edit` | `req.params.id` | 対象の質問ID（最初は文字列の `"12"`） |
+| フォームの `name="title"` | `req.body.title` | 投稿・更新するタイトル |
+
+ブラウザのフォーム → app.js → create.js / update.js / delete.js → Prisma → PostgreSQL → リダイレクト → index.jsが詳細・一覧を取得 → EJSでHTML表示、という順に処理します。
 
 ## 2. Create：質問を登録する（動画7点）
 
-### フォームを読む
+### ファイルと正確な行番号
 
-`views/new.ejs` の35行目付近が質問フォームです。
+| 場所 | 何をするか・なぜ必要か |
+| --- | --- |
+| `views/new.ejs` 35行 | formの送信先・POSTを指定する |
+| `views/new.ejs` 36行 | セッションと一致するCSRFトークンを送る |
+| `views/new.ejs` 45行 | ログイン中の投稿者名を読み取り専用で表示する |
+| `views/new.ejs` 59行・103行・78行 | title・content・categoryという項目名を付ける |
+| `routes/create.js` 1〜5行 | Express、Prisma、入力検査などを読み込む |
+| `routes/create.js` 7〜9行 | GETで投稿フォームを表示。ログイン確認も行う |
+| `routes/create.js` 11行 | POST `/questions/new` の登録処理を開始する |
+| `routes/create.js` 12〜14行 | 本文からタイトル・内容・カテゴリを受け取る |
+| `routes/create.js` 15行 | 空欄・文字数・カテゴリを検査する |
+| `routes/create.js` 16行 | ログイン中のユーザー情報を取得する |
+| `routes/create.js` 17〜26行 | Prismaで質問をDBへ保存する |
+| `routes/create.js` 27行 | 保存した質問の詳細へ移動する |
+| `routes/create.js` 30行 | ルーターをapp.jsで使えるようにする |
+
+### フォームと受け取りの対応
 
 ```html
 <form action="/questions/new" method="POST" class="form">
 ```
 
-- `form` は入力内容をまとめて送る範囲です。
-- `action` は送り先です。Expressの同じURLのPOST処理につながります。
-- `method="POST"` はPOSTで送る指定です。
-- `name="title"` は送るデータの名前で、サーバー側の `req.body.title` に対応します。
-- `id` はラベルとの対応やCSSなどで使います。送信する名前は `name` です。
-- `required` や `maxlength` はブラウザ側の確認です。直接HTTPリクエストを送る人には効かないため、サーバーでも確認します。
-- `_csrf` は、このセッションで開いたフォームからの送信かを確認する隠し項目です。
-
-投稿者名は `currentUser.name` を読み取り専用で表示します。入力された `author` や `userId` を信用せず、サーバーがログイン情報から設定します。
-
-### POST処理を読む
-
-`routes/index.js` の `router.post('/questions/new', ...)` を開きます。
+`form` は送信項目をまとめる範囲、`action` は送り先、`method` は送信方法です。inputやtextareaの `name` が、サーバーで受け取る項目名になります。`id` はラベルからHTML要素を特定する名前で、送信項目の名前を決めるものではありません。
 
 ```js
 const title = getText(req.body.title);
 const content = getText(req.body.content);
 const category = getText(req.body.category);
 validateQuestion(title, content, category);
-const user = res.locals.currentUser;
 ```
 
-`express.urlencoded` がフォームの本文を読み取るため、`req.body` から取り出せます。`getText` は文字列かを確認して前後の空白を除きます。`validateQuestion` は空欄・文字数・カテゴリの3種類を確認します。失敗したら400のエラーになり、保存へ進みません。
+app.jsの `express.urlencoded` が本文を読み取るため、`req.body` から値を取り出せます。`getText` は文字列かを確認して前後の空白を取り除きます。`validateQuestion` は `lib/question.js` の6行からの関数です。必須項目・文字数・正しいカテゴリを確認し、失敗したら400のエラーへ進みます。
+
+HTMLのrequiredやmaxlengthも入力を確認しますが、ブラウザの検査を外して送信される可能性があるため、サーバー側の検査が必要です。
+
+### 具体例：入力から保存まで
+
+ここではログインユーザーを「表示名：そら、ID：7」と仮定します。IDは説明用の例で、実際の値はDBが発行します。
+
+| 段階 | 値・動き |
+| --- | --- |
+| フォーム入力 | タイトル `  Node.jsの課題について  `、内容 `提出方法を教えてください。`、カテゴリ `授業` |
+| POST | 同じ `/questions/new` へtitle・content・category・_csrfを送る |
+| `getText(req.body.title)` | 前後の空白を除いた `Node.jsの課題について` がtitleに入る |
+| `validateQuestion(...)` | 空欄ではなく、文字数とカテゴリも正しいため保存へ進む |
+| `res.locals.currentUser` | ログイン情報から `{ id: 7, name: 'そら', ... }` を得る |
+| `prisma.question.create` | 入力に加えauthor=`そら`、userId=7、isResolved=falseを保存する |
+| 戻り値 `question` | 保存された質問。仮にDBがid=12を付けたとする |
+| `res.redirect(303, ...)` | `/questions/12` をGETで開くようにブラウザへ伝える |
+| `routes/index.js` 35行 | 質問12をDBから取得し、detail.ejsで表示する |
+
+### 保存部分の変数と意味
 
 ```js
 const question = await prisma.question.create({
@@ -87,28 +145,36 @@ const question = await prisma.question.create({
     isResolved: false
   }
 });
-res.redirect(303, '/questions/' + question.id);
 ```
 
-`create` は新しい行の追加です。`data` の左側はDBの項目名、右側は入れる値です。DBが発行したIDを含む結果が `question` に返ります。投稿直後は未解決にします。
+`prisma` はDBを操作する道具、`question` はQuestionモデル、`create` は1件追加、`data` は保存する内容です。例えば `title: title` の左側はDB項目名、右側は受け取った変数です。左の `question` という変数には保存結果が入ります。
 
-`redirect(303, ...)` は「保存が終わったので、この詳細ページをGETで開いてください」という応答です。POSTの結果をそのまま表示するより、再読み込みによる再投稿を避けやすくなります。
+投稿者名・userIdはフォームから信用せず、ログイン情報で決めます。別のユーザー名を送ってなりすますことを防ぐためです。`false` は未解決です。`await` で保存が終わるのを待ってから、結果のIDを使います。
 
-自分の言葉で説明する練習：「フォームのnameとreq.bodyの名前が対応しています。空欄を確認し、ログイン中の名前とIDを付けてcreateで保存し、新しいIDの詳細ページへ移動します。」
+create.jsの27行の303は「次のページはGETで開く」という応答です。POSTの後に詳細表示をGETへ分け、再読み込みで登録リクエストを再送しにくくしています。
 
 ## 3. Update：質問を更新する（動画7点）
 
-### 最初に編集画面を表示する
+### ファイルと正確な行番号
 
-`routes/index.js` の `router.get('/questions/:id/edit', ...)` は編集画面の表示です。`req.params.id` を `getId` で数値として確認し、`findUnique` で現在の質問を取得します。
+| 場所 | 何をするか・なぜ必要か |
+| --- | --- |
+| `routes/update.js` 8行 | GET `/questions/:id/edit` で編集画面を開く |
+| `routes/update.js` 10〜11行 | URLのIDを数値として確認し、現在の質問をDBから探す |
+| `routes/update.js` 12行 | 存在する質問で、投稿者本人かを確認する |
+| `routes/update.js` 13行 | 現在の質問とカテゴリをedit.ejsへ渡す |
+| `views/edit.ejs` 43〜48行 | 同じ質問IDへPOSTするフォームとCSRFを用意する |
+| `views/edit.ejs` 72行・116行 | 現在のタイトル・内容を編集欄に入れる |
+| `routes/update.js` 17行 | POSTの更新処理を開始する |
+| `routes/update.js` 19〜21行 | POSTでも対象の質問と所有者を確認する |
+| `routes/update.js` 23〜26行 | 変更後の入力を受け取り、共通の入力検査を行う |
+| `routes/update.js` 28〜38行 | whereで対象、dataで変更内容を指定してDB更新する |
+| `routes/update.js` 40行 | 更新した質問の詳細へ移動する |
+| `routes/update.js` 43行 | ルーターをapp.jsへ渡す |
 
-`requireOwner(question, res.locals.currentUser)` は、質問が存在するか、質問の `userId` がログインユーザーの `id` と一致するかを確認します。他人の編集URLを直接開いても403になります。
+### GETとPOSTで2回確認する理由
 
-`views/edit.ejs` の44行目付近には編集フォームがあり、現在の `question.title`、`question.category`、`question.content` を表示します。既存値が入っていることで、修正したいところだけを変えられます。
-
-### 送信後にも本人確認する
-
-`router.post('/questions/:id/edit', ...)` では、GETで確認済みでも再び本人確認します。ブラウザの画面を使わずPOSTだけ送られる可能性があるからです。
+編集画面を表示するGETでは、質問の現在の値を取得し、本人が編集できるかを確認します。質問が見つからなければ404、他人の質問なら403になります。
 
 ```js
 const id = getId(req.params.id);
@@ -116,7 +182,24 @@ const question = await prisma.question.findUnique({ where: { id: id } });
 requireOwner(question, res.locals.currentUser);
 ```
 
-その後 `req.body` から変更後のタイトル・内容・カテゴリを受け取り、投稿時と同じ `validateQuestion` を使います。
+`req.params.id` はURLに埋め込まれたIDです。`getId` は正の整数として使えるかを確認し数値へ変換します。`findUnique` はIDに対応する1件を取得します。
+
+`requireOwner` は質問の `userId` とログインユーザーの `id` を比べる関数です。画面でボタンを隠すことに加え、サーバー側でも拒否するために使います。GETを通さずPOSTだけを直接送れるため、POSTでも再度本人確認が必要です。
+
+### 具体例：質問12のタイトルを変更する
+
+同じユーザー「そら（ID7）」が、自分の質問12を編集する例です。
+
+1. GET `/questions/12/edit` へアクセスする。
+2. `req.params.id` の `"12"` を `getId` で数値12にする。
+3. `findUnique` で質問12を取り出し、そのuserId=7がログイン中のユーザーID=7と同じか確認する。
+4. 現在のタイトル・カテゴリ・内容を編集フォームに表示する。
+5. タイトルを `Node.jsの提出期限について`、カテゴリを `その他`、内容を `提出期限を教えてください。` に変更し、POST `/questions/12/edit` を送る。
+6. POST側でも質問12の所有者を確認し、変更内容を `req.body` から受け取って検査する。
+7. `update` のwhereにid=12・userId=7を指定し、dataに新しい3項目を入れる。
+8. 更新完了後、GET `/questions/12` でDBから更新後の値を読み、詳細画面を表示する。
+
+### whereとdataを説明する
 
 ```js
 await prisma.question.update({
@@ -132,24 +215,43 @@ await prisma.question.update({
 });
 ```
 
-`where` は「どの行を更新するか」という条件です。IDだけでなく本人のユーザーIDも指定しています。`data` は「その行の何をどの値へ変えるか」です。投稿者名・投稿日時・所有者は更新対象に含めません。
+`where` は「どの質問を変更するか」です。IDだけでなくuserIdも条件にして、本人の質問だけを対象にします。`data` は「その質問の何をどう変えるか」です。表示名・投稿日時・所有者はここに含まれず維持されます。
 
-`await` の終了時点で更新結果がDBへ反映されています。その後、質問詳細をGETで開き直すと、DBから更新後のデータを読み出して表示します。
-
-練習：「編集画面の表示と保存は別のリクエストなので、両方で本人確認します。whereで対象を決め、dataで変更内容を指定します。」
+`await` が正常に終わると、DBのその行に変更が反映されています。後続の詳細表示では、DBから更新後の値を取得します。編集フォームの値を変えただけではDB更新にはならず、このPOSTのupdateが必要です。
 
 ## 4. Delete：質問を削除する（動画6点）
 
-`views/detail.ejs` の44行目付近に削除フォームがあります。質問の所有者だけに表示します。
+### ファイルと正確な行番号
 
-```html
-<form action="/questions/<%= question.id %>/delete" method="POST"
-      onsubmit="return confirm('この質問を削除しますか？関連する回答もすべて削除されます。');">
-```
+| 場所 | 何をするか・なぜ必要か |
+| --- | --- |
+| `views/detail.ejs` 11行・28行 | 投稿者本人だけに操作を表示する |
+| `views/detail.ejs` 44行 | 削除先とPOSTを指定し、confirmで誤操作を防ぐ |
+| `views/detail.ejs` 45行 | CSRFトークンを送る |
+| `views/detail.ejs` 46行 | 削除ボタン |
+| `routes/delete.js` 7行 | POST `/questions/:id/delete` の処理を開始する |
+| `routes/delete.js` 9〜11行 | URLのIDから質問を取得し、投稿者本人かを確認する |
+| `routes/delete.js` 13〜18行 | ID・所有者が一致する質問をDBから削除する |
+| `routes/delete.js` 20行 | 一覧へ戻す |
+| `routes/delete.js` 23行 | ルーターをapp.jsへ渡す |
+| `prisma/schema.prisma` 45行・53行 | questionIdとCascadeで、質問削除時の回答削除を定義する |
 
-`confirm` はブラウザの確認ダイアログです。キャンセルでfalseになると送信をやめます。確認ダイアログは誤操作対策であり、権限確認の代わりではありません。
+### 確認ダイアログと権限確認
 
-`router.post('/questions/:id/delete', ...)` で対象のIDを受け取り、DBから質問を取得して `requireOwner` で本人かを確認します。
+削除フォームは質問者本人だけに表示します。フォームの `onsubmit` 内の `confirm(...)` は、ブラウザに確認ダイアログを出します。キャンセルでfalseが返るとフォームを送信しません。
+
+確認ダイアログは誤操作を防ぐものです。サーバーは直接POSTされる可能性もあるため、`requireLogin` と `requireOwner` でも変更を制限します。CSRFもapp.jsで確認します。
+
+### 具体例：自分の質問12を削除する
+
+1. 詳細画面で削除ボタンを押し、確認ダイアログでOKを選ぶ。
+2. POST `/questions/12/delete` に `_csrf` を送る。
+3. app.jsでCSRFとログイン情報を確認してdelete.jsへ渡す。
+4. `getId(req.params.id)` で12を取り出し、`findUnique` で質問12を探す。
+5. `requireOwner` で質問のuserIdがログイン中のユーザーID=7と同じかを確認する。
+6. `prisma.question.delete` のwhereにid=12・userId=7を指定して削除する。
+7. DBのCascadeにより、questionId=12の回答も消える。対応するいいね・通知も連動して消える。
+8. 303で `/` の質問一覧へ移動する。削除した質問の詳細には移動しない。
 
 ```js
 await prisma.question.delete({
@@ -161,22 +263,37 @@ await prisma.question.delete({
 res.redirect(303, '/');
 ```
 
-`delete` は指定した行を削除します。削除した質問の詳細は表示できないため、一覧へ戻ります。
+`delete` はwhereに合う1件を削除する操作です。`id` は質問の番号、`userId` は所有者の番号です。存在しない質問は404、他人の質問は403になり、削除に進みません。
 
-### なぜ回答も消えるのか
+### QuestionとAnswer、CascadeとSetNull
 
-`schema.prisma` のAnswerには、質問を示す `questionId` と次の関連があります。
+質問1件に対して、回答は複数登録できます。Answerの `questionId` がQuestionの `id` を参照して「どの質問の回答か」を表します。
 
 ```prisma
 question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
 ```
 
-質問1件に対して回答は複数あります。各回答の `questionId` が「どの質問の回答か」を表します。
-`onDelete: Cascade` は、参照先の質問が消えたら、その質問の回答もDBが連動して消す設定です。JavaScriptで回答を1件ずつ探して消さなくても、取り残された回答を防げます。
+`onDelete: Cascade` は、参照先の質問が消えたら対応する回答もDBが連動して消す設定です。今回もその設定をそのまま使い、migrationやDBの構造は変更していません。
 
-回答が消えると、その回答のいいねと通知もCascadeで消えます。一方、ベストアンサーの参照には `onDelete: SetNull` を使います。回答だけが削除されたときに、質問を残して `bestAnswerId` を空にするためです。
+回答だけを削除するときは、ベストアンサーの参照に `SetNull` が働き、質問を残してbestAnswerIdを空にします。回答に属するいいね・通知はCascadeで消えます。回答の削除処理自体は引き続きindex.jsにあります。
 
-練習：「質問と回答はquestionIdで関連しています。質問をdeleteすると、DBに設定したCascadeによって関連する回答も消えます。」
+### CRUDで使う共通関数と変数
+
+| 名前 | 定義・役割 |
+| --- | --- |
+| `asyncRoute` | `lib/security.js` 5行。非同期処理のエラーをExpressのエラー処理へ渡す |
+| `getText` | `lib/security.js` 15行。文字列の確認と前後の空白除去 |
+| `getId` | `lib/security.js` 19行。URLの値が正しいIDか確認し数値へ変換 |
+| `requireLogin` | `lib/security.js` 26行。ログインしているか確認 |
+| `requireOwner` | `lib/security.js` 33行。対象の存在と投稿者本人かを確認 |
+| `validateQuestion` | `lib/question.js` 6行。必須項目・文字数・カテゴリを確認 |
+| `categories` | `lib/question.js` 4行。3種類のカテゴリの配列 |
+| `title` / `content` / `category` | フォームから受け取って検査する値 |
+| `user` / `currentUser` | ログイン中のユーザー。名前やIDを使う |
+| `id` | 操作する質問のID。ユーザーIDとは別の番号 |
+| `question` | DBから取得した質問、またはcreateで保存した結果 |
+| `data` | DBへ登録・更新する項目と値をまとめたオブジェクト |
+| `where` | DBで操作対象を特定する条件をまとめたオブジェクト |
 
 ## 5. 発展機能
 
@@ -250,7 +367,7 @@ Likeに `userId` と `answerId` を保存します。`@@unique([userId, answerId
 
 ## 7. 理解度確認：まず自分で答える
 
-1. 質問投稿フォームの `action` とExpressのどの処理が対応しますか？
+1. 質問投稿フォームの `action` と、どのファイルのPOST処理が対応しますか？
 2. `name="title"` と `id="title"` は何が違いますか？
 3. `req.body.title` は何を受け取りますか？
 4. HTMLにrequiredがあっても、なぜ `validateQuestion` が必要ですか？
@@ -268,7 +385,7 @@ Likeに `userId` と `answerId` を保存します。`@@unique([userId, answerId
 
 ## 8. 解答例
 
-1. `/questions/new` にPOSTするフォームと `router.post('/questions/new', ...)` です。
+1. `/questions/new` にPOSTするフォームと、`routes/create.js` 11行の `router.post('/questions/new', ...)` です。
 2. nameは送信する項目の名前、idはラベルなどからHTMLの要素を特定する識別子です。
 3. ブラウザが送ったフォームのtitle項目の値です。
 4. ブラウザの検査を通さず直接POSTできるため、サーバーでも保存してよい値かを確認します。
@@ -284,38 +401,88 @@ Likeに `userId` と `answerId` を保存します。`@@unique([userId, answerId
 14. 操作する人が質問者か、回答がその質問に属するかです。
 15. LikeのuserIdとanswerIdの複合一意制約で重複を防ぎます。通知はログイン中のuserIdで読み取りも更新も絞ります。
 
-## 9. 約5分の解説動画案
+## 9. 約5分の動画での説明例
 
-| 時間 | 画面・コード | 説明すること |
+動画は画面で操作した後、その操作に対応するコードを示す順にすると説明しやすくなります。次は自分の言葉へ言い換えるための例です。コード上の行番号に合わせて、意味と理由も示してください。
+
+### 0:00〜0:25：全体の構成
+
+表示：ファイル一覧とapp.jsの84〜87行。
+
+> Campus Q&Aは学生同士で質問と回答を共有するアプリです。画面はEJS、サーバー処理はExpress、DB操作はPrisma、保存先はPostgreSQLです。質問の登録・更新・削除は、それぞれcreate.js・update.js・delete.jsに分け、app.jsから呼び出しています。今回はこの3つの処理を説明します。
+
+### 0:25〜1:55：Create（登録）
+
+操作：自分のアカウントで質問を1件投稿する。表示：new.ejsの35行・59行、create.jsの11〜27行。
+
+> 投稿フォームはactionで送り先、methodでPOSTを指定しています。入力欄のnameがtitleなので、create.jsではreq.body.titleで入力を受け取れます。例えば「Node.jsの課題について」と入力すると、その文字列がtitleに入ります。getTextで前後の空白を除き、validateQuestionで空欄や文字数、カテゴリを確認します。
+>
+> 投稿者名とユーザーIDはログイン情報から取得します。入力された名前をそのまま信用せず、なりすましを防ぐためです。次にprisma.question.createのdataへ保存内容を渡します。タイトル・内容・カテゴリ・投稿者・ユーザーIDと、未解決を表すfalseをDBに保存します。
+>
+> awaitで保存が終わるのを待ち、返ってきたquestion.idを使って詳細ページへ移動します。例えばID12ならquestions/12です。303でGETの画面表示に移ります。
+
+### 1:55〜3:25：Update（更新）
+
+操作：自分の質問のタイトル・内容・カテゴリを変更する。表示：update.jsの8〜40行とedit.ejsの43行。
+
+> 編集画面を開くGETでは、URLのidをreq.params.idで受け取ります。例えばquestions/12/editなら12です。getIdで数値として確認し、findUniqueで質問を取得します。requireOwnerでは質問のuserIdとログイン中のIDを比較し、本人だけに編集を許可します。取得した内容をEJSへ渡し、フォームに現在の値を表示します。
+>
+> 保存ボタンを押すと、同じURLへPOSTします。画面を使わず直接POSTされる可能性もあるので、POSTでも本人確認します。変更内容をreq.bodyから受け取って検査し、prisma.question.updateで保存します。whereは変更対象の条件、dataは変更する内容です。質問IDとユーザーIDが一致する質問だけを更新し、詳細ページへ戻ります。
+
+### 3:25〜4:35：Delete（削除）
+
+操作：練習用の自分の質問と関連回答を使い、確認ダイアログと削除後の一覧を示す。表示：detail.ejsの44行、delete.jsの7〜20行、schema.prismaの53行。
+
+> 削除フォームにはconfirmがあり、削除前に確認メッセージを出します。送信先URLのIDをdelete.jsで受け取り、質問を取得して本人かを確認します。その後prisma.question.deleteを使い、IDとユーザーIDが一致する質問を削除します。削除した詳細は開けないため、一覧へ戻ります。
+>
+> 回答はquestionIdで質問と関連しています。schema.prismaのonDelete: Cascadeによって、質問を削除すると、その質問の回答もDB側で連動して削除されます。
+
+### 4:35〜5:00：安全性と保存の説明
+
+表示：app.jsの53行、lib/question.jsの6行、lib/security.jsの33行。
+
+> 登録・更新・削除の前に、ログイン情報、必要な入力、本人の権限、CSRFトークンを確認しています。これらは不正な入力や他人の変更を防ぐためです。データはPostgreSQLに保存するので、アプリを再起動しても残ります。
+
+撮影では、先に自分で練習用の質問・回答を用意します。.envや実際のDB接続情報、パスワード、SESSION_SECRETを映さないでください。コードを指しながら「どの値が、どこから来て、どこへ保存されるか」を説明する練習をしてください。
+
+## 10. 分割後のルート一覧と読み方
+
+以下はapp.jsに登録した全19件のルートです。分割前と同じHTTPメソッド・URL・処理を維持しています。
+
+| メソッド | URL | ファイル・開始行 |
 | --- | --- | --- |
-| 0:00〜0:25 | 質問一覧、ファイル一覧 | Express→Prisma→PostgreSQL、表示はEJSという構成 |
-| 0:25〜1:55 | `views/new.ejs` → `routes/index.js` のCreate | nameとreq.bodyの対応、必須チェック、ログイン情報、createのdata、303遷移。実際に1件投稿 |
-| 1:55〜3:25 | `views/edit.ejs` → GET/POSTのedit | params.id、findUnique、本人確認、where/data、更新後の表示。実際にタイトルとカテゴリを変更 |
-| 3:25〜4:35 | `views/detail.ejs` → delete → `schema.prisma` | 確認ダイアログ、本人確認、delete、questionId、Cascade。関連回答が消えることを示す |
-| 4:35〜5:00 | 質問一覧、セキュリティ部分 | 入力・権限・CSRF確認が必要な理由、保存先がDBなので再起動後も残ること |
+| GET | `/register` | `routes/auth.js` 13行 |
+| POST | `/register` | `routes/auth.js` 14行 |
+| GET | `/login` | `routes/auth.js` 33行 |
+| POST | `/login` | `routes/auth.js` 34行 |
+| POST | `/logout` | `routes/auth.js` 49行 |
+| GET | `/questions/new` | `routes/create.js` 7行 |
+| POST | `/questions/new` | `routes/create.js` 11行 |
+| GET | `/questions/:id/edit` | `routes/update.js` 8行 |
+| POST | `/questions/:id/edit` | `routes/update.js` 17行 |
+| POST | `/questions/:id/delete` | `routes/delete.js` 7行 |
+| GET | `/` | `routes/index.js` 8行 |
+| GET | `/questions/:id` | `routes/index.js` 35行 |
+| POST | `/questions/:id/answers` | `routes/index.js` 57行 |
+| POST | `/answers/:id/delete` | `routes/index.js` 76行 |
+| POST | `/questions/:id/status` | `routes/index.js` 85行 |
+| POST | `/questions/:id/best-answer` | `routes/index.js` 96行 |
+| POST | `/answers/:id/like` | `routes/index.js` 111行 |
+| GET | `/notifications` | `routes/index.js` 127行 |
+| POST | `/notifications/:id/read` | `routes/index.js` 135行 |
 
-撮影前に、自分のアカウントで使い捨ての質問と回答を用意します。本番DBの接続文字列、.env、パスワード、SESSION_SECRETを画面に出さないでください。テストに使った他人の投稿は消さず、自分で作った練習データだけを使います。
+Create・Update・Deleteは別ファイルですが、CSRF・セッションなどの共通処理はapp.jsで実行します。エラーは共通のエラー処理へ渡します。質問以外の回答削除、いいね取消などはindex.jsのままです。
 
-## 10. GitHubで説明する場所
+提出版のコードはGitHubのmainブランチを参照してください。公開状況と確認結果はVERIFICATION_REPORT.md、提出物の確認はSUBMISSION.mdにまとめています。
 
-現在の変更はまだローカルです。下記のGitHubリンクは、後で `feature/auth` をプッシュしてから実装内容と一致します。行番号はコード編集で変わるので、横のURL文字列や関数名も手がかりにしてください。
+## 11. 動画で示すGitHubリンク
 
-| 機能 | ファイル・開始行の目安 |
+| 内容 | ソースコード |
 | --- | --- |
-| 質問投稿フォーム | [views/new.ejs:35](https://github.com/T-Sorachi/campus-qa/blob/feature/auth/views/new.ejs#L35) |
-| 質問Create | [routes/index.js:45](https://github.com/T-Sorachi/campus-qa/blob/feature/auth/routes/index.js#L45) |
-| 編集フォーム | [views/edit.ejs:44](https://github.com/T-Sorachi/campus-qa/blob/feature/auth/views/edit.ejs#L44) |
-| 編集画面GET | [routes/index.js:87](https://github.com/T-Sorachi/campus-qa/blob/feature/auth/routes/index.js#L87) |
-| 質問Update | [routes/index.js:95](https://github.com/T-Sorachi/campus-qa/blob/feature/auth/routes/index.js#L95) |
-| 削除フォーム | [views/detail.ejs:44](https://github.com/T-Sorachi/campus-qa/blob/feature/auth/views/detail.ejs#L44) |
-| 質問Delete | [routes/index.js:118](https://github.com/T-Sorachi/campus-qa/blob/feature/auth/routes/index.js#L118) |
-| 本人確認 requireOwner | [lib/security.js:33](https://github.com/T-Sorachi/campus-qa/blob/feature/auth/lib/security.js#L33) |
-| 回答→質問のCascade | [prisma/schema.prisma:53](https://github.com/T-Sorachi/campus-qa/blob/feature/auth/prisma/schema.prisma#L53) |
-| 新規登録 | [routes/auth.js:14](https://github.com/T-Sorachi/campus-qa/blob/feature/auth/routes/auth.js#L14) |
-| ハッシュ化 hashPassword | [lib/security.js:40](https://github.com/T-Sorachi/campus-qa/blob/feature/auth/lib/security.js#L40) |
-| セッション再生成 startLogin | [lib/security.js:53](https://github.com/T-Sorachi/campus-qa/blob/feature/auth/lib/security.js#L53) |
-| ベストアンサー | [routes/index.js:170](https://github.com/T-Sorachi/campus-qa/blob/feature/auth/routes/index.js#L170) |
-| いいね | [routes/index.js:185](https://github.com/T-Sorachi/campus-qa/blob/feature/auth/routes/index.js#L185) |
-| 通知一覧 | [routes/index.js:201](https://github.com/T-Sorachi/campus-qa/blob/feature/auth/routes/index.js#L201) |
-
-まずCreate・Update・Deleteのルートだけを読み、共通関数が出てきたら `lib/security.js` を開くと流れを追いやすくなります。
+| CreateのPOST | [create.js 11行](https://github.com/T-Sorachi/campus-qa/blob/main/routes/create.js#L11) |
+| CreateのDB保存 | [create.js 17行](https://github.com/T-Sorachi/campus-qa/blob/main/routes/create.js#L17) |
+| UpdateのPOST | [update.js 17行](https://github.com/T-Sorachi/campus-qa/blob/main/routes/update.js#L17) |
+| UpdateのDB更新 | [update.js 28行](https://github.com/T-Sorachi/campus-qa/blob/main/routes/update.js#L28) |
+| DeleteのPOST | [delete.js 7行](https://github.com/T-Sorachi/campus-qa/blob/main/routes/delete.js#L7) |
+| DeleteのDB削除 | [delete.js 13行](https://github.com/T-Sorachi/campus-qa/blob/main/routes/delete.js#L13) |
+| 回答のCascade | [schema.prisma 53行](https://github.com/T-Sorachi/campus-qa/blob/main/prisma/schema.prisma#L53) |
