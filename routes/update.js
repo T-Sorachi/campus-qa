@@ -4,9 +4,7 @@ const prisma = require('../lib/prisma');
 const { asyncRoute, getText, getId, requireLogin, requireOwner } = require('../lib/security');
 const { categories, validateQuestion } = require('../lib/question');
 
-// 編集画面を表示する前に、質問の存在と投稿者本人かを確認する
 router.get('/questions/:id/edit', requireLogin, asyncRoute(async function (req, res) {
-  // URLのIDで対象の質問を取得する
   const id = getId(req.params.id);
   const question = await prisma.question.findUnique({ where: { id: id } });
   requireOwner(question, res.locals.currentUser);

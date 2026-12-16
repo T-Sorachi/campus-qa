@@ -1,4 +1,4 @@
-// 実際のHTTP・PostgreSQLを使う検証。専用の検証DBだけで実行する
+// ローカルの専用検証DBで実行する
 require('dotenv').config({ quiet: true });
 const assert = require('node:assert/strict');
 const { fork } = require('node:child_process');
@@ -206,7 +206,7 @@ if (process.argv[2] === 'serve') {
     check(a.cookie !== before, 'ログイン成功時にもセッションID更新');
     await a.request('/');
     check((await a.request('/questions/new')).status === 200, 'ログイン成功');
-    // 制限検証は最後に行い、ほかの検証への影響を避ける
+    // 試行制限の検証は最後に行う
     const limited = new Browser(); await limited.request('/login');
     let limitedResponse;
     for (let i = 0; i < 11; i++) limitedResponse = await limited.request('/login', { username: '', password: '' });

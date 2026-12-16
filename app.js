@@ -18,7 +18,6 @@ app.set('views', path.join(__dirname, 'views'));
 app.set('view engine', 'ejs');
 app.use(express.static(path.join(__dirname, 'public')));
 
-// エラー画面でも使える初期値と、基本的なレスポンス設定
 app.use(function (req, res, next) {
   res.locals.currentUser = null;
   res.locals.unreadCount = 0;
@@ -32,7 +31,6 @@ app.use(function (req, res, next) {
 app.use(express.json({ limit: '100kb' }));
 app.use(express.urlencoded({ extended: false, limit: '100kb' }));
 
-// 既存のPostgreSQLのsessionテーブルを使う
 const sessionStore = new PgSession({
   conString: process.env.DATABASE_URL,
   tableName: 'session',
@@ -49,7 +47,7 @@ app.use(session({
   cookie: { httpOnly: true, secure: isProduction, sameSite: 'lax', maxAge: 24 * 60 * 60 * 1000 }
 }));
 
-// CSRF対策：セッションの値とフォームの隠し項目が一致した場合だけ変更を許可
+// CSRFトークンを確認する
 app.use(function (req, res, next) {
   if (!req.session.csrfToken) req.session.csrfToken = crypto.randomBytes(32).toString('hex');
   res.locals.csrfToken = req.session.csrfToken;
@@ -63,7 +61,6 @@ app.use(function (req, res, next) {
   next();
 });
 
-// 全画面にログイン中のユーザーと未読件数を渡す。パスワードは取得しない
 app.use(asyncRoute(async function (req, res, next) {
   if (req.session.userId) {
     const user = await prisma.user.findUnique({
@@ -78,9 +75,8 @@ app.use(asyncRoute(async function (req, res, next) {
   }
   next();
 }));
-// 本文の読み取り・セッション・CSRF・ユーザー取得の後に各ルーターへ渡す
 app.use('/', require('./routes/auth'));
-// /questions/newを/questions/:idより先に登録し、newをIDとして扱わせない
+// /questions/newを/questions/:idより先に登録する
 app.use('/', require('./routes/create'));
 app.use('/', require('./routes/update'));
 app.use('/', require('./routes/delete'));
@@ -94,7 +90,6 @@ app.use(function (err, req, res, next) {
     message = '対象の質問または回答が見つかりません。';
   }
   if (status >= 500) {
-    // DB接続文字列や入力値をログ・画面に出さない
     console.error('サーバー内部でエラーが発生しました。');
     message = 'サーバーでエラーが発生しました。';
   }
