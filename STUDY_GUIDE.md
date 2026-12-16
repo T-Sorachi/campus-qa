@@ -166,11 +166,11 @@ create.jsの27行の303は「次のページはGETで開く」という応答で
 | `views/edit.ejs` 43〜48行 | 同じ質問IDへPOSTするフォームとCSRFを用意する |
 | `views/edit.ejs` 72行・116行 | 現在のタイトル・内容を編集欄に入れる |
 | `routes/update.js` 17行 | POSTの更新処理を開始する |
-| `routes/update.js` 19〜21行 | POSTでも対象の質問と所有者を確認する |
-| `routes/update.js` 23〜26行 | 変更後の入力を受け取り、共通の入力検査を行う |
-| `routes/update.js` 28〜38行 | whereで対象、dataで変更内容を指定してDB更新する |
-| `routes/update.js` 40行 | 更新した質問の詳細へ移動する |
-| `routes/update.js` 43行 | ルーターをapp.jsへ渡す |
+| `routes/update.js` 18〜20行 | POSTでも対象の質問と所有者を確認する |
+| `routes/update.js` 21〜24行 | 変更後の入力を受け取り、共通の入力検査を行う |
+| `routes/update.js` 25〜35行 | whereで対象、dataで変更内容を指定してDB更新する |
+| `routes/update.js` 36行 | 更新した質問の詳細へ移動する |
+| `routes/update.js` 39行 | ルーターをapp.jsへ渡す |
 
 ### GETとPOSTで2回確認する理由
 
@@ -423,7 +423,7 @@ Likeに `userId` と `answerId` を保存します。`@@unique([userId, answerId
 
 ### 1:55〜3:25：Update（更新）
 
-操作：自分の質問のタイトル・内容・カテゴリを変更する。表示：update.jsの8〜40行とedit.ejsの43行。
+操作：自分の質問のタイトル・内容・カテゴリを変更する。表示：update.jsの8〜36行とedit.ejsの43行。
 
 > 編集画面を開くGETでは、URLのidをreq.params.idで受け取ります。例えばquestions/12/editなら12です。getIdで数値として確認し、findUniqueで質問を取得します。requireOwnerでは質問のuserIdとログイン中のIDを比較し、本人だけに編集を許可します。取得した内容をEJSへ渡し、フォームに現在の値を表示します。
 >
@@ -482,7 +482,7 @@ Create・Update・Deleteは別ファイルですが、CSRF・セッションな�
 | CreateのPOST | [create.js 11行](https://github.com/T-Sorachi/campus-qa/blob/main/routes/create.js#L11) |
 | CreateのDB保存 | [create.js 17行](https://github.com/T-Sorachi/campus-qa/blob/main/routes/create.js#L17) |
 | UpdateのPOST | [update.js 17行](https://github.com/T-Sorachi/campus-qa/blob/main/routes/update.js#L17) |
-| UpdateのDB更新 | [update.js 28行](https://github.com/T-Sorachi/campus-qa/blob/main/routes/update.js#L28) |
+| UpdateのDB更新 | [update.js 25行](https://github.com/T-Sorachi/campus-qa/blob/main/routes/update.js#L25) |
 | DeleteのPOST | [delete.js 7行](https://github.com/T-Sorachi/campus-qa/blob/main/routes/delete.js#L7) |
 | DeleteのDB削除 | [delete.js 13行](https://github.com/T-Sorachi/campus-qa/blob/main/routes/delete.js#L13) |
 | 回答のCascade | [schema.prisma 53行](https://github.com/T-Sorachi/campus-qa/blob/main/prisma/schema.prisma#L53) |
