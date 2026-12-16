@@ -166,11 +166,11 @@ create.jsの27行の303は「次のページはGETで開く」という応答で
 | `views/edit.ejs` 43〜48行 | 同じ質問IDへPOSTするフォームとCSRFを用意する |
 | `views/edit.ejs` 72行・116行 | 現在のタイトル・内容を編集欄に入れる |
 | `routes/update.js` 17行 | POSTの更新処理を開始する |
-| `routes/update.js` 19〜21行 | POSTでも対象の質問と所有者を確認する |
-| `routes/update.js` 23〜26行 | 変更後の入力を受け取り、共通の入力検査を行う |
-| `routes/update.js` 28〜38行 | whereで対象、dataで変更内容を指定してDB更新する |
-| `routes/update.js` 40行 | 更新した質問の詳細へ移動する |
-| `routes/update.js` 43行 | ルーターをapp.jsへ渡す |
+| `routes/update.js` 18〜20行 | POSTでも対象の質問と所有者を確認する |
+| `routes/update.js` 21〜24行 | 変更後の入力を受け取り、共通の入力検査を行う |
+| `routes/update.js` 25〜35行 | whereで対象、dataで変更内容を指定してDB更新する |
+| `routes/update.js` 36行 | 更新した質問の詳細へ移動する |
+| `routes/update.js` 39行 | ルーターをapp.jsへ渡す |
 
 ### GETとPOSTで2回確認する理由
 
@@ -229,11 +229,11 @@ await prisma.question.update({
 | `views/detail.ejs` 44行 | 削除先とPOSTを指定し、confirmで誤操作を防ぐ |
 | `views/detail.ejs` 45行 | CSRFトークンを送る |
 | `views/detail.ejs` 46行 | 削除ボタン |
-| `routes/delete.js` 7行 | POST `/questions/:id/delete` の処理を開始する |
-| `routes/delete.js` 9〜11行 | URLのIDから質問を取得し、投稿者本人かを確認する |
-| `routes/delete.js` 13〜18行 | ID・所有者が一致する質問をDBから削除する |
-| `routes/delete.js` 20行 | 一覧へ戻す |
-| `routes/delete.js` 23行 | ルーターをapp.jsへ渡す |
+| `routes/delete.js` 6行 | POST `/questions/:id/delete` の処理を開始する |
+| `routes/delete.js` 7〜9行 | URLのIDから質問を取得し、投稿者本人かを確認する |
+| `routes/delete.js` 10〜15行 | ID・所有者が一致する質問をDBから削除する |
+| `routes/delete.js` 16行 | 一覧へ戻す |
+| `routes/delete.js` 19行 | ルーターをapp.jsへ渡す |
 | `prisma/schema.prisma` 45行・53行 | questionIdとCascadeで、質問削除時の回答削除を定義する |
 
 ### 確認ダイアログと権限確認
@@ -423,7 +423,7 @@ Likeに `userId` と `answerId` を保存します。`@@unique([userId, answerId
 
 ### 1:55〜3:25：Update（更新）
 
-操作：自分の質問のタイトル・内容・カテゴリを変更する。表示：update.jsの8〜40行とedit.ejsの43行。
+操作：自分の質問のタイトル・内容・カテゴリを変更する。表示：update.jsの8〜36行とedit.ejsの43行。
 
 > 編集画面を開くGETでは、URLのidをreq.params.idで受け取ります。例えばquestions/12/editなら12です。getIdで数値として確認し、findUniqueで質問を取得します。requireOwnerでは質問のuserIdとログイン中のIDを比較し、本人だけに編集を許可します。取得した内容をEJSへ渡し、フォームに現在の値を表示します。
 >
@@ -431,7 +431,7 @@ Likeに `userId` と `answerId` を保存します。`@@unique([userId, answerId
 
 ### 3:25〜4:35：Delete（削除）
 
-操作：練習用の自分の質問と関連回答を使い、確認ダイアログと削除後の一覧を示す。表示：detail.ejsの44行、delete.jsの7〜20行、schema.prismaの53行。
+操作：練習用の自分の質問と関連回答を使い、確認ダイアログと削除後の一覧を示す。表示：detail.ejsの44行、delete.jsの6〜16行、schema.prismaの53行。
 
 > 削除フォームにはconfirmがあり、削除前に確認メッセージを出します。送信先URLのIDをdelete.jsで受け取り、質問を取得して本人かを確認します。その後prisma.question.deleteを使い、IDとユーザーIDが一致する質問を削除します。削除した詳細は開けないため、一覧へ戻ります。
 >
@@ -460,7 +460,7 @@ Likeに `userId` と `answerId` を保存します。`@@unique([userId, answerId
 | POST | `/questions/new` | `routes/create.js` 11行 |
 | GET | `/questions/:id/edit` | `routes/update.js` 8行 |
 | POST | `/questions/:id/edit` | `routes/update.js` 17行 |
-| POST | `/questions/:id/delete` | `routes/delete.js` 7行 |
+| POST | `/questions/:id/delete` | `routes/delete.js` 6行 |
 | GET | `/` | `routes/index.js` 8行 |
 | GET | `/questions/:id` | `routes/index.js` 35行 |
 | POST | `/questions/:id/answers` | `routes/index.js` 57行 |
@@ -482,7 +482,7 @@ Create・Update・Deleteは別ファイルですが、CSRF・セッションな�
 | CreateのPOST | [create.js 11行](https://github.com/T-Sorachi/campus-qa/blob/main/routes/create.js#L11) |
 | CreateのDB保存 | [create.js 17行](https://github.com/T-Sorachi/campus-qa/blob/main/routes/create.js#L17) |
 | UpdateのPOST | [update.js 17行](https://github.com/T-Sorachi/campus-qa/blob/main/routes/update.js#L17) |
-| UpdateのDB更新 | [update.js 28行](https://github.com/T-Sorachi/campus-qa/blob/main/routes/update.js#L28) |
-| DeleteのPOST | [delete.js 7行](https://github.com/T-Sorachi/campus-qa/blob/main/routes/delete.js#L7) |
-| DeleteのDB削除 | [delete.js 13行](https://github.com/T-Sorachi/campus-qa/blob/main/routes/delete.js#L13) |
+| UpdateのDB更新 | [update.js 25行](https://github.com/T-Sorachi/campus-qa/blob/main/routes/update.js#L25) |
+| DeleteのPOST | [delete.js 6行](https://github.com/T-Sorachi/campus-qa/blob/main/routes/delete.js#L6) |
+| DeleteのDB削除 | [delete.js 10行](https://github.com/T-Sorachi/campus-qa/blob/main/routes/delete.js#L10) |
 | 回答のCascade | [schema.prisma 53行](https://github.com/T-Sorachi/campus-qa/blob/main/prisma/schema.prisma#L53) |
