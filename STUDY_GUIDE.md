@@ -229,11 +229,11 @@ await prisma.question.update({
 | `views/detail.ejs` 44行 | 削除先とPOSTを指定し、confirmで誤操作を防ぐ |
 | `views/detail.ejs` 45行 | CSRFトークンを送る |
 | `views/detail.ejs` 46行 | 削除ボタン |
-| `routes/delete.js` 7行 | POST `/questions/:id/delete` の処理を開始する |
-| `routes/delete.js` 9〜11行 | URLのIDから質問を取得し、投稿者本人かを確認する |
-| `routes/delete.js` 13〜18行 | ID・所有者が一致する質問をDBから削除する |
-| `routes/delete.js` 20行 | 一覧へ戻す |
-| `routes/delete.js` 23行 | ルーターをapp.jsへ渡す |
+| `routes/delete.js` 6行 | POST `/questions/:id/delete` の処理を開始する |
+| `routes/delete.js` 7〜9行 | URLのIDから質問を取得し、投稿者本人かを確認する |
+| `routes/delete.js` 10〜15行 | ID・所有者が一致する質問をDBから削除する |
+| `routes/delete.js` 16行 | 一覧へ戻す |
+| `routes/delete.js` 19行 | ルーターをapp.jsへ渡す |
 | `prisma/schema.prisma` 45行・53行 | questionIdとCascadeで、質問削除時の回答削除を定義する |
 
 ### 確認ダイアログと権限確認
@@ -431,7 +431,7 @@ Likeに `userId` と `answerId` を保存します。`@@unique([userId, answerId
 
 ### 3:25〜4:35：Delete（削除）
 
-操作：練習用の自分の質問と関連回答を使い、確認ダイアログと削除後の一覧を示す。表示：detail.ejsの44行、delete.jsの7〜20行、schema.prismaの53行。
+操作：練習用の自分の質問と関連回答を使い、確認ダイアログと削除後の一覧を示す。表示：detail.ejsの44行、delete.jsの6〜16行、schema.prismaの53行。
 
 > 削除フォームにはconfirmがあり、削除前に確認メッセージを出します。送信先URLのIDをdelete.jsで受け取り、質問を取得して本人かを確認します。その後prisma.question.deleteを使い、IDとユーザーIDが一致する質問を削除します。削除した詳細は開けないため、一覧へ戻ります。
 >
@@ -460,7 +460,7 @@ Likeに `userId` と `answerId` を保存します。`@@unique([userId, answerId
 | POST | `/questions/new` | `routes/create.js` 11行 |
 | GET | `/questions/:id/edit` | `routes/update.js` 8行 |
 | POST | `/questions/:id/edit` | `routes/update.js` 17行 |
-| POST | `/questions/:id/delete` | `routes/delete.js` 7行 |
+| POST | `/questions/:id/delete` | `routes/delete.js` 6行 |
 | GET | `/` | `routes/index.js` 8行 |
 | GET | `/questions/:id` | `routes/index.js` 35行 |
 | POST | `/questions/:id/answers` | `routes/index.js` 57行 |
@@ -483,6 +483,6 @@ Create・Update・Deleteは別ファイルですが、CSRF・セッションな�
 | CreateのDB保存 | [create.js 17行](https://github.com/T-Sorachi/campus-qa/blob/main/routes/create.js#L17) |
 | UpdateのPOST | [update.js 17行](https://github.com/T-Sorachi/campus-qa/blob/main/routes/update.js#L17) |
 | UpdateのDB更新 | [update.js 25行](https://github.com/T-Sorachi/campus-qa/blob/main/routes/update.js#L25) |
-| DeleteのPOST | [delete.js 7行](https://github.com/T-Sorachi/campus-qa/blob/main/routes/delete.js#L7) |
-| DeleteのDB削除 | [delete.js 13行](https://github.com/T-Sorachi/campus-qa/blob/main/routes/delete.js#L13) |
+| DeleteのPOST | [delete.js 6行](https://github.com/T-Sorachi/campus-qa/blob/main/routes/delete.js#L6) |
+| DeleteのDB削除 | [delete.js 10行](https://github.com/T-Sorachi/campus-qa/blob/main/routes/delete.js#L10) |
 | 回答のCascade | [schema.prisma 53行](https://github.com/T-Sorachi/campus-qa/blob/main/prisma/schema.prisma#L53) |
